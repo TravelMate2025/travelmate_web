@@ -4,6 +4,7 @@ import { usePageMeta } from "../../../hooks/usePageMeta";
 import Navbar from "../../../pages/homePage/Navbar";
 import Footer from "../../../components/2Footer";
 import { SearchCard } from "../components/SearchCard";
+import { HolidayPromo } from "../components/HolidayPromo";
 import { searchHotels } from "../api/hotelsApi";
 import { hotelsRoutes, HOTELS_SEARCH_ID } from "../routes";
 import { outOfTen } from "../format";
@@ -262,6 +263,9 @@ export default function HotelsPage() {
         </section>
 
         <div className="tmh-end" />
+
+        {/* Holiday offer (promo.ts) */}
+        <HolidayPromo onFindHotel={() => focusSearch()} />
       </div>
       {/* Help: FAQs, tickets, chat */}
       <FloatingChatButton hideWhileVisibleId={HOTELS_SEARCH_ID} />
