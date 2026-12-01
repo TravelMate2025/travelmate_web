@@ -4,6 +4,7 @@ import { usePageMeta } from "../hooks/usePageMeta";
 import { InfoPageHeader } from "../components/infoPages/InfoPageHeader";
 import { CompanyConnectCard } from "../components/infoPages/CompanyConnectCard";
 import { HAS_TRAVELMATE_BOOKINGS } from "../config/features";
+import { googleAdsEnabled } from "../analytics/googleAds";
 
 // Static, not backend-managed (no CookiePolicy model exists). Written to
 // match what the site actually does, not generic boilerplate: browser local
@@ -11,7 +12,8 @@ import { HAS_TRAVELMATE_BOOKINGS } from "../config/features";
 // measurement script (index.html, features/hotels/visitor.ts), whose id is
 // added to the "Check price" link; Google when someone signs in with Google;
 // the partner's booking page and Flutterwave (when a product we book is on)
-// set their own cookies. No advertising cookies. DRAFT for review.
+// set their own cookies. Google Ads cookies only after the visitor accepts them
+// in the cookie banner (analytics/googleAds.ts). DRAFT for review.
 const H2 = "text-[#181818] font-semibold text-lg lg:text-xl mb-3";
 export function CookiePolicyPage() {
   usePageMeta({
@@ -52,13 +54,40 @@ export function CookiePolicyPage() {
             </p>
           </div>
 
-          <div>
-            <h2 className={H2}>What we don't use</h2>
-            <p>
-              TravelMate does not use advertising cookies, and we don't sell
-              browsing data to advertisers.
-            </p>
-          </div>
+          {googleAdsEnabled() ? (
+            <div>
+              <h2 className={H2}>Advertising cookies (only if you accept)</h2>
+              <p>
+                We advertise TravelMate on Google. If you accept advertising
+                cookies in our cookie banner, Google Ads sets cookies that tell
+                us when someone who clicked one of our ads goes on to create an
+                account or check a hotel's price, so we can see which ads work.
+                If you reject them, or don't choose, no advertising cookies are
+                set; Google only receives basic signals without cookies (such
+                as that a page was visited), which it uses to estimate ad
+                results. You can change your choice at any time with "Cookie
+                Settings" at the bottom of every page. We don't sell browsing
+                data to advertisers. See{" "}
+                <a
+                  href="https://policies.google.com/technologies/partner-sites"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#023E8A] font-medium hover:underline"
+                >
+                  how Google uses information from sites that use its services
+                </a>
+                .
+              </p>
+            </div>
+          ) : (
+            <div>
+              <h2 className={H2}>What we don't use</h2>
+              <p>
+                TravelMate does not use advertising cookies, and we don't sell
+                browsing data to advertisers.
+              </p>
+            </div>
+          )}
 
           <div>
             <h2 className={H2}>Booking, payment and sign-in partners</h2>

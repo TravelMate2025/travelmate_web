@@ -1,5 +1,6 @@
 
 import { FEATURES } from "../config/features";
+import { googleAdsEnabled, openCookieSettings } from "../analytics/googleAds";
 
 // Products follow the switches in config/features.ts
 const PRODUCTS = [
@@ -52,6 +53,13 @@ export default function Footer() {
             <li><a href="/terms-of-use" className="hover:underline">Terms of Use</a></li>
             <li><a href="/refund-policy" className="hover:underline">Refund &amp; Cancellation</a></li>
             <li><a href="/cookie-policy" className="hover:underline">Cookie Policy</a></li>
+            {googleAdsEnabled() && (
+              <li>
+                <button type="button" onClick={openCookieSettings} className="hover:underline text-left">
+                  Cookie Settings
+                </button>
+              </li>
+            )}
           </ul>
         </div>
       </div>

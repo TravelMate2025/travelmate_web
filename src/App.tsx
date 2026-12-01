@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
 import { Toaster } from "react-hot-toast";
 import AppErrorBoundary from "./AppErrorBoundary";
+import { CookieConsent } from "./components/CookieConsent";
 import PrivateRoute from "./routes/PrivateRoute";
 import { bookingFlowRoutes } from "./features/shared/bookingFlowRoutes";
 import { hotelsRoutes } from "./features/hotels/routes";
@@ -90,6 +91,7 @@ function App() {
   return (
     <>
       <Toaster />
+      <CookieConsent />
       <AppErrorBoundary>
       <Suspense fallback={<div className="flex items-center justify-center h-screen"><div className="w-10 h-10 border-4 border-gray-300 border-t-blue-500 rounded-full animate-spin" /></div>}>
       <Routes>
