@@ -18,9 +18,9 @@ declare global {
 /** Conversion actions created in Google Ads → Goals → Conversions (the part after "AW-…/"). */
 export const CONVERSION_LABELS = {
   /** An account created with email and password. */
-  signUp: "",
+  signUp: "qU6zCLOx9sIdEPLMiahF",
   /** A signed-in visitor leaving for the booking page ("Check price"). */
-  checkPrice: "",
+  checkPrice: "on6XCJWA-MIdEPLMiahF",
 } as const;
 
 export type Conversion = keyof typeof CONVERSION_LABELS;
