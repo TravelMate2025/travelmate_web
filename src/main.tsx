@@ -14,6 +14,7 @@ import { NotificationProvider } from "./features/account/components/notification
 import ScrollToTop from "./ScrollToTop";
 import { muiTheme } from "./theme/muiTheme";
 import { listenForNewRelease } from "./newRelease";
+import { initGoogleAds } from "./analytics/googleAds";
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 if (!googleClientId) {
@@ -24,6 +25,8 @@ if (!googleClientId) {
 injectStore(store);
 // An open page after a new release: reload into it instead of "Something went wrong"
 listenForNewRelease();
+// Google Ads tag, with advertising cookies off until the visitor accepts (CookieConsent)
+initGoogleAds();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

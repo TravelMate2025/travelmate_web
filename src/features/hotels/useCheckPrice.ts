@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import type { RootState } from "../../store";
 import { rememberReturnPath, toReturnPath } from "../../routes/returnPath";
 import { refreshBookLink, withVisitor } from "./visitor";
+import { trackConversion } from "../../analytics/googleAds";
 
 const SIGN_IN_PATH = "/create-account";
 const SIGN_IN_TOAST_ID = "hotels-check-price-sign-in";
@@ -20,7 +21,16 @@ export const useCheckPrice = () => {
   const location = useLocation();
 
   return (bookUrl: string) => {
-    if (signedIn) return { href: withVisitor(bookUrl), onClick: refreshBookLink(bookUrl) };
+    if (signedIn) {
+      const refresh = refreshBookLink(bookUrl);
+      return {
+        href: withVisitor(bookUrl),
+        onClick: (e: MouseEvent<HTMLAnchorElement>) => {
+          refresh(e);
+          trackConversion("checkPrice");
+        },
+      };
+    }
     const from = toReturnPath(location);
     return {
       // A real address, so opening it in a new tab also leads to sign-in

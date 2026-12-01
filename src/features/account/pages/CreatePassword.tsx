@@ -10,6 +10,7 @@ import { createPassword } from "../api/auth";
 import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { loginSuccess } from "../slices/authSlice";
+import { trackConversion } from "../../../analytics/googleAds";
 
 export default function CreatePassword() {
   const [password, setPassword] = useState("");
@@ -41,6 +42,7 @@ export default function CreatePassword() {
   
     if (res.Status === 200 || res.Status === 201) {
       setSuccess(true);
+      trackConversion("signUp");
       dispatch(
         loginSuccess({
           accessToken: res.tokens.access,
