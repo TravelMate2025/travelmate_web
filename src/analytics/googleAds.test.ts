@@ -80,14 +80,11 @@ describe("Google Ads tag", () => {
     vi.stubEnv("VITE_GOOGLE_ADS_ID", "AW-123");
     initGoogleAds();
     trackConversion("checkPrice");
-    const label = CONVERSION_LABELS.checkPrice;
-    const last = lastCall();
-    if (label) {
-      expect(last).toEqual(["event", "conversion", { send_to: `AW-123/${label}`, transport_type: "beacon" }]);
-    } else {
-      // No label yet: nothing is sent
-      expect(last?.[0]).not.toBe("event");
-    }
+    expect(lastCall()).toEqual([
+      "event",
+      "conversion",
+      { send_to: `AW-123/${CONVERSION_LABELS.checkPrice}`, transport_type: "beacon" },
+    ]);
   });
 
   it("sends no conversion when Google Ads is off", () => {
