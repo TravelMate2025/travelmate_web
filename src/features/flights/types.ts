@@ -343,8 +343,10 @@ export interface FlightBooking {
   id: string;
   /** TravelMate booking reference shown to customers and support. */
   reference: string;
-  /** Airline/GDS record locator. Null until the hold succeeds. */
+  /** Our Amadeus (GDS) record locator. Null until the hold succeeds. */
   pnr: string | null;
+  /** The airline's own record locator, what its website asks for. Null until Amadeus has it. */
+  airlineReference?: string | null;
   status: FlightBookingStatus;
   offer: FlightOffer;
   travelers: TravelerSummary[];

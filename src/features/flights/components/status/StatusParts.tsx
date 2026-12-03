@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import { bagsText } from "../../booking/bags";
 import { segmentTimes } from "../../booking/manage";
 import { formatMoney } from "../../currency";
-import type { ProgressStep } from "../../booking/bookingStatus";
+import { airlineReference, airlineReferenceHint, type ProgressStep } from "../../booking/bookingStatus";
 import { dayDifference, layoversOf, localDate, timeOf } from "../../results/offerFacts";
 import { titleCase } from "../../travellers/names";
 import type { FlightBooking, TravelerType } from "../../types";
@@ -47,8 +47,8 @@ export const ReferenceBoxes = ({ booking }: { booking: FlightBooking }) => {
       </div>
       <div className={box}>
         <div className={HINT}>Airline reference ({booking.offer.validatingAirline.name})</div>
-        <div className={value}>{booking.pnr ?? "Pending"}</div>
-        <div className={HINT}>Use it on the airline's website</div>
+        <div className={value}>{airlineReference(booking) ?? "Pending"}</div>
+        <div className={HINT}>{airlineReferenceHint(booking)}</div>
       </div>
       {booking.payment && (
         <div className={box}>
