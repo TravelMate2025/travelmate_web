@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import searchesFixture from "../mocks/fixtures/searches.json";
 import type { FlightBooking, FlightOffer } from "../types";
 import { bookingCalendar } from "./calendar";
-import { bookingSteps, refundSteps, shouldPoll, statusView } from "./bookingStatus";
+import { airlineReference, airlineReferenceHint, bookingSteps, refundSteps, shouldPoll, statusView } from "./bookingStatus";
 import { itineraryLines } from "./itineraryPdf";
 import { canCancel, cancelCopy, scheduleAlerts, fareLines, refundAmountText, refundHeading, routeName, segmentState, statusBadge, toBookingRow, travellersText, tripDates } from "./manage";
 
@@ -270,5 +270,19 @@ describe("schedule changes", () => {
     expect(calendar).toContain(`DTSTART:${ics(newDeparture)}`);
     expect(calendar).toContain(`DTEND:${ics(newArrival)}`);
     expect(calendar).not.toContain(`DTSTART:${ics(at557.from.atLocal)}`);
+  });
+});
+
+describe("airline reference", () => {
+  it("prefers the airline's own reference and falls back to ours", () => {
+    expect(airlineReference(booking({ pnr: "YVR755", airlineReference: "QH8RTW" }))).toBe("QH8RTW");
+    expect(airlineReference(booking({ pnr: "YVR755", airlineReference: null }))).toBe("YVR755");
+    expect(airlineReference(booking({ pnr: null, airlineReference: undefined }))).toBeNull();
+  });
+
+  it("says it works once the ticket is issued", () => {
+    const airline = offer.validatingAirline.name;
+    expect(airlineReferenceHint(booking({ status: "PAID" }))).toBe(`Use it with your surname on ${airline}'s website once your e-ticket is issued.`);
+    expect(airlineReferenceHint(booking({ status: "TICKETED" }))).toContain("manage your booking or check in");
   });
 });

@@ -461,6 +461,7 @@ export const mockFlightsApi: FlightsApi = {
       id,
       reference: `TM-FL-${randomCode(6)}`,
       pnr: randomCode(6),
+      airlineReference: null,
       status: "HELD",
       offer: heldOffer,
       travelers: input.travelers.map((t) => ({
