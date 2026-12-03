@@ -1,6 +1,7 @@
 
 import { FEATURES } from "../config/features";
 import { googleAdsEnabled, openCookieSettings } from "../analytics/googleAds";
+import { PartnersStrip } from "./PartnersStrip";
 
 // Products follow the switches in config/features.ts
 const PRODUCTS = [
@@ -12,6 +13,9 @@ const PRODUCTS = [
 
 export default function Footer() {
   return (
+    <>
+    {/* Partners added in the dashboard; nothing shows while there are none */}
+    <PartnersStrip />
     <footer className="bg-[#023E8A] text-white py-10 px-6 md:px-14">
       {/* Footer Links Section */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -73,5 +77,6 @@ export default function Footer() {
         Logo are trademarks or registered trademarks of TravelMate.
       </div>
     </footer>
+    </>
   );
 }

@@ -1,0 +1,71 @@
+/* Partners strip (PartnersStrip.tsx): a slow continuous slide of logos. */
+.tm-partners-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.tm-partners-track,
+.tm-partners-row {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tm-partners-track {
+  width: max-content;
+  animation: tm-partners-slide 40s linear infinite;
+}
+.tm-partners-row {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.tm-partners-marquee:hover .tm-partners-track,
+.tm-partners-marquee:focus-within .tm-partners-track {
+  animation-play-state: paused;
+}
+@keyframes tm-partners-slide {
+  to { transform: translateX(calc(-50% - 0.5rem)); }
+}
+.tm-partner {
+  flex: 0 0 auto;
+  width: 11rem;
+  height: 5.25rem;
+  border: 1px solid #e3e8f0;
+  border-radius: 0.875rem;
+  background: #fff;
+}
+.tm-partner > a,
+.tm-partner > img {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.25rem;
+  border-radius: inherit;
+}
+.tm-partner > a:focus-visible {
+  outline: 2px solid #ff6f1e;
+  outline-offset: 2px;
+}
+.tm-partner-logo {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.75;
+  transition: filter 0.2s, opacity 0.2s;
+}
+.tm-partner:hover .tm-partner-logo,
+.tm-partner a:focus-visible .tm-partner-logo {
+  filter: none;
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .tm-partner { width: 9.25rem; height: 4.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-partners-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
+  .tm-partners-track > [aria-hidden="true"] { display: none; }
+}
