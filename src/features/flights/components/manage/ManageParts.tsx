@@ -3,7 +3,7 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { format } from "date-fns";
 import { bookingFlowRoutes } from "../../../shared/bookingFlowRoutes";
 import { bagsText } from "../../booking/bags";
-import { refundSteps } from "../../booking/bookingStatus";
+import { airlineReference, airlineReferenceHint, refundSteps } from "../../booking/bookingStatus";
 import { cancelCopy, fareLines, refundAmountText, refundHeading, segmentState, segmentTimes, type ScheduleAlert } from "../../booking/manage";
 import type { FlightsState } from "../../slice";
 import { dayDifference, localDate, timeOf } from "../../results/offerFacts";
@@ -80,8 +80,9 @@ export const ItineraryCard = ({ booking, downloading, onDownload, onCancel }: It
           <div className="font-bold">{booking.reference}</div>
         </div>
         <div>
-          <div className={HINT}>Airline reference</div>
-          <div className="font-bold">{booking.pnr ?? "Pending"}</div>
+          <div className={HINT}>Airline reference ({booking.offer.validatingAirline.name})</div>
+          <div className="font-bold">{airlineReference(booking) ?? "Pending"}</div>
+          <div className={HINT}>{airlineReferenceHint(booking)}</div>
         </div>
         {booking.travelers.map((t) => (
           <div key={t.travelerId}>

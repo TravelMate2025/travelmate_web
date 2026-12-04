@@ -1,4 +1,5 @@
 import type { FlightBooking, Segment } from "../types";
+import { airlineReference } from "./bookingStatus";
 import { segmentTimes } from "./manage";
 
 // "Add to calendar": an .ics file with one event per flight. Times are the
@@ -20,7 +21,7 @@ const event = (booking: FlightBooking, segment: Segment, stamp: string) => {
     `SUMMARY:${escape(`Flight ${segment.marketing.code}${segment.marketing.number} ${segment.from.iata} → ${segment.to.iata}`)}`,
     `LOCATION:${escape(`${segment.from.airportName} (${segment.from.iata})`)}`,
     `DESCRIPTION:${escape(
-      `${segment.marketing.name} ${segment.marketing.code}${segment.marketing.number}\nAirline reference: ${booking.pnr ?? "pending"}\nTravelMate booking: ${booking.reference}\nTimes are local to each airport.`
+      `${segment.marketing.name} ${segment.marketing.code}${segment.marketing.number}\nAirline reference: ${airlineReference(booking) ?? "pending"}\nTravelMate booking: ${booking.reference}\nTimes are local to each airport.`
     )}`,
     "END:VEVENT",
   ].join("\r\n");

@@ -3,6 +3,7 @@ import { cabinLabel } from "../search/searchDraft";
 import { formatDuration, localDate, timeOf } from "../results/offerFacts";
 import { titleCase } from "../travellers/names";
 import type { FlightBooking } from "../types";
+import { airlineReference, airlineReferenceHint } from "./bookingStatus";
 import { routeName, segmentTimes, statusBadge, travellersText, tripDates } from "./manage";
 
 // "Download itinerary (PDF)" on Manage. A plain itinerary summary built from
@@ -22,7 +23,8 @@ export const itineraryLines = (booking: FlightBooking): ItineraryLine[] => {
     { text: `${routeName(offer)} · ${tripDates(offer)} · ${travellersText(booking)}`, style: "normal" },
     { text: `Status: ${statusBadge(booking).text}`, style: "normal" },
     { text: `TravelMate booking: ${booking.reference}`, style: "bold" },
-    { text: `Airline reference (${offer.validatingAirline.name}): ${booking.pnr ?? "Pending"}`, style: "bold" },
+    { text: `Airline reference (${offer.validatingAirline.name}): ${airlineReference(booking) ?? "Pending"}`, style: "bold" },
+    { text: airlineReferenceHint(booking), style: "hint" },
     { text: "Travellers", style: "heading" },
     ...booking.travelers.map((t) => ({
       text: `${titleCase(t.firstName)} ${titleCase(t.lastName)} · E-ticket ${t.ticketNumber ?? "pending"}`,

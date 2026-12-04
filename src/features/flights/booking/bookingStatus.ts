@@ -12,6 +12,18 @@ export type StatusView =
   | "expired"
   | "cancelled";
 
+/** The reference for the airline's website: the airline's own when Amadeus has
+ *  it, otherwise our Amadeus one (which many airlines also accept). */
+export const airlineReference = (booking: FlightBooking): string | null => booking.airlineReference ?? booking.pnr;
+
+/** How to use it: airlines find the booking only once the ticket is issued. */
+export const airlineReferenceHint = (booking: FlightBooking): string => {
+  const airline = booking.offer.validatingAirline.name;
+  return booking.status === "TICKETED"
+    ? `Use it with your surname on ${airline}'s website or app to manage your booking or check in.`
+    : `Use it with your surname on ${airline}'s website once your e-ticket is issued.`;
+};
+
 export const statusView = (booking: FlightBooking): StatusView => {
   switch (booking.status) {
     case "HELD":
