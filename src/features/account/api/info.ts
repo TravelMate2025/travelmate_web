@@ -28,6 +28,9 @@ export class InfoProvider{
     // CATEGORY_CHOICES slugs: "stay" | "airline" | "car_rental".
     static async getPartners(category?: "stay" | "airline" | "car_rental"): Promise<Partner[]> {
         const res = await api.get("/partners/", { params: category ? { category } : {} });
-        return res.data;
+        // The server answers a page: {count, next, previous, results: [...]}
+        const data = res.data;
+        if (Array.isArray(data)) return data;
+        return Array.isArray(data?.results) ? data.results : [];
     }
 }
