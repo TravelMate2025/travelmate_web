@@ -12,6 +12,11 @@ const SITE_META = {
     description: 'Find hotels, villas and resorts worldwide with TravelMate. Search by place and dates, compare stays and check live prices.',
     image: 'https://travelmateglo.com/og-image-hotels.jpg',
   },
+  hotelsAndFlights: {
+    title: 'TravelMate — Book Hotels & Flights Worldwide',
+    description: 'Book hotels and flights with TravelMate: search worldwide, compare live prices and pay securely, in one account.',
+    image: 'https://travelmateglo.com/og-image-hotels.jpg',
+  },
   allProducts: {
     title: 'TravelMate — Book Stays, Flights & Airport Transfers in One Place',
     description: 'TravelMate is a travel booking platform for stays, flights, and airport transfers — one account, real prices, secure checkout.',
@@ -20,8 +25,10 @@ const SITE_META = {
 }
 
 const siteMeta = (env: Record<string, string>): Plugin => {
-  const hotelsOnly = !['STAYS', 'TRANSFERS', 'FLIGHTS'].some((p) => env[`VITE_FEATURE_${p}`] === 'on')
-  const meta = hotelsOnly ? SITE_META.hotelsOnly : SITE_META.allProducts
+  const on = (p: string) => env[`VITE_FEATURE_${p}`] === 'on'
+  const meta = on('STAYS') || on('TRANSFERS')
+    ? SITE_META.allProducts
+    : on('FLIGHTS') ? SITE_META.hotelsAndFlights : SITE_META.hotelsOnly
   return {
     name: 'travelmate-site-meta',
     transformIndexHtml: {
