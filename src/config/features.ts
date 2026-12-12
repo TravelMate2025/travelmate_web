@@ -22,8 +22,13 @@ export const FEATURES = {
 /** Bookings made on TravelMate itself (My bookings, Favorites): only when a product we book is on. */
 export const HAS_TRAVELMATE_BOOKINGS = FEATURES.stays || FEATURES.transfers || FEATURES.flights;
 
-/** Hotels only: the home page is the hotels search. */
+/** Hotels only: no product booked on TravelMate is on. */
 export const HOTELS_ONLY = !HAS_TRAVELMATE_BOOKINGS;
+
+/** The home page is the hotels search unless Stays or Transfers are on: the
+ *  other home page is built around those two (its tabs). Flights have their
+ *  own page (/flights), so switching on Flights alone keeps the hotels home. */
+export const HOME_IS_HOTELS = !(FEATURES.stays || FEATURES.transfers);
 
 /** Account sidebar links: Reviews are stay reviews, so only with Stays on. */
 export const showAccountLink = (item: { link?: string }) => FEATURES.stays || item.link !== "/account/reviews";

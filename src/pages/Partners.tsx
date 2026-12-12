@@ -11,7 +11,7 @@ import Footer from "../components/2Footer";
 import Navbar from "./homePage/Navbar";
 import { InfoProvider, type Partner } from "../features/account/api/info";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { HOTELS_ONLY } from "../config/features";
+import { FEATURES, HOTELS_ONLY } from "../config/features";
 
 const ALL_INTEGRATION_STEPS = [
   {
@@ -123,7 +123,17 @@ const HOTELS_ONLY_CREDIBILITY_ITEMS = ALL_CREDIBILITY_ITEMS.filter((item) => ite
 );
 
 const integrationSteps = HOTELS_ONLY ? HOTELS_ONLY_INTEGRATION_STEPS : ALL_INTEGRATION_STEPS;
-const verticals = HOTELS_ONLY ? HOTELS_ONLY_VERTICALS : ALL_VERTICALS;
+// Each product shows Live only while its switch is on (config/features.ts)
+const verticals = HOTELS_ONLY
+  ? HOTELS_ONLY_VERTICALS
+  : [
+      HOTELS_ONLY_VERTICALS[0],
+      FEATURES.stays ? ALL_VERTICALS[0] : HOTELS_ONLY_VERTICALS[1],
+      FEATURES.transfers ? ALL_VERTICALS[1] : HOTELS_ONLY_VERTICALS[2],
+      FEATURES.flights
+        ? { ...ALL_VERTICALS[2], status: "Live", live: true, body: "Flights are live: search, book and pay on TravelMate, with tickets issued by our ticketing partners." }
+        : ALL_VERTICALS[2],
+    ];
 const credibilityItems = HOTELS_ONLY ? HOTELS_ONLY_CREDIBILITY_ITEMS : ALL_CREDIBILITY_ITEMS;
 
 // Category slugs/labels mirror the backend's real CATEGORY_CHOICES
