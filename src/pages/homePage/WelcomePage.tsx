@@ -1,6 +1,7 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
 import Tab from "@mui/material/Tab";
+import { FEATURES } from "../../config/features";
 import TabContext from "@mui/lab/TabContext";
 import TabList from "@mui/lab/TabList";
 import TabPanel from "@mui/lab/TabPanel";
@@ -67,6 +68,7 @@ const WelcomePage = ({ value, onChange }: WelcomePageProps) => {
                       },
                     }}
                   >
+                    {FEATURES.stays && (
                     <Tab
                       icon={
                         <img
@@ -79,6 +81,8 @@ const WelcomePage = ({ value, onChange }: WelcomePageProps) => {
                       label="Stays"
                       value="1"
                     />
+                    )}
+                    {FEATURES.transfers && (
                     <Tab
                       icon={
                         <img
@@ -91,6 +95,7 @@ const WelcomePage = ({ value, onChange }: WelcomePageProps) => {
                       label="Transfers"
                       value="3"
                     />
+                    )}
                   </TabList>
                 </Box>
                 <TabPanel value="1">
@@ -131,6 +136,7 @@ const WelcomePage = ({ value, onChange }: WelcomePageProps) => {
                       },
                     }}
                   >
+                    {FEATURES.stays && (
                     <Tab
                       icon={
                         <img
@@ -143,6 +149,8 @@ const WelcomePage = ({ value, onChange }: WelcomePageProps) => {
                       label="Stays"
                       value="1"
                     />
+                    )}
+                    {FEATURES.transfers && (
                     <Tab
                       icon={
                         <img
@@ -155,6 +163,7 @@ const WelcomePage = ({ value, onChange }: WelcomePageProps) => {
                       label="Transfers"
                       value="3"
                     />
+                    )}
                   </TabList>
                 </Box>
                 <TabPanel value="1">

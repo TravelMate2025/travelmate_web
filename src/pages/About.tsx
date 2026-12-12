@@ -33,12 +33,12 @@ const HOTELS_ABOUT_COPY = (
 const ALL_PRODUCTS_ABOUT_COPY = (
   <div className="space-y-4">
     <p>
-      TravelMate brings stays, flights, and airport transfers together in one
-      account, so planning a trip doesn't mean juggling a different app and a
-      different login for each leg.
+      TravelMate brings {PRODUCTS_TEXT} together in one account, so planning a
+      trip doesn't mean juggling a different app and a different login for
+      each leg.
     </p>
     <p>
-      Every stay, flight, and transfer on TravelMate is sourced through
+      Every booking on TravelMate is sourced through
       verified booking partners and priced in real time — the price you see
       at search is the price you pay at checkout, with cancellation terms
       shown before you book.

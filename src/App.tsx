@@ -7,7 +7,7 @@ import { CookieConsent } from "./components/CookieConsent";
 import PrivateRoute from "./routes/PrivateRoute";
 import { bookingFlowRoutes } from "./features/shared/bookingFlowRoutes";
 import { hotelsRoutes } from "./features/hotels/routes";
-import { FEATURES, HAS_TRAVELMATE_BOOKINGS, HOTELS_ONLY } from "./config/features";
+import { FEATURES, HAS_TRAVELMATE_BOOKINGS, HOME_IS_HOTELS } from "./config/features";
 
 // Eagerly loaded — lightweight, always needed on first paint
 import Home from "./pages/Home";
@@ -97,7 +97,7 @@ function App() {
       <Routes>
         {/* Public Pages */}
         {/* Hotels-only launch: the home page is the hotels search */}
-        <Route path="/" element={HOTELS_ONLY ? <HotelsPage /> : <Home />} />
+        <Route path="/" element={HOME_IS_HOTELS ? <HotelsPage /> : <Home />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms-of-use" element={<TermsOfUsePage />} />
         <Route path="/about" element={<AboutPage />} />

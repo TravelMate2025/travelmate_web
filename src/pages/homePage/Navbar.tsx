@@ -35,7 +35,7 @@ import { performLogout } from "../../features/account/slices/performLogout";
 import { useAppDispatch } from "../../hooks/redux";
 import Spinner from "../../features/account/components/Spinner";
 import { bookingFlowRoutes } from "../../features/shared/bookingFlowRoutes";
-import { FEATURES, HAS_TRAVELMATE_BOOKINGS, HOTELS_ONLY } from "../../config/features";
+import { FEATURES, HAS_TRAVELMATE_BOOKINGS, HOTELS_ONLY, HOME_IS_HOTELS } from "../../config/features";
 import { useNotifications } from "../../features/account/components/notifications/NotificationProvider";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
@@ -43,7 +43,7 @@ import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 // Products follow the switches in config/features.ts. Hotels only: the whole
 // site is hotels and the logo goes to the hotels search, so no product links.
 const navItems = [
-  ...(HOTELS_ONLY ? [] : [{ name: "Home", path: "/" }]),
+  ...(HOME_IS_HOTELS ? [] : [{ name: "Home", path: "/" }]),
   ...(FEATURES.stays ? [{ name: "Stays", path: "/?tab=stays" }] : []),
   ...(HOTELS_ONLY ? [] : [{ name: "Hotels", path: "/hotels" }]),
   ...(FEATURES.flights ? [{ name: "Flights", path: bookingFlowRoutes.flightsLanding }] : []),
