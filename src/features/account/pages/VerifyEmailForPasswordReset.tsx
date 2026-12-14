@@ -36,7 +36,8 @@ export default function ResetEmailLink() {
     try {
       const res = await validateResetToken(email, fullCode);
       if (res.Status === 200 && res.Error === false) {
-        navigate("/create-new-password", { state: { email } });
+        // The server asks for the same code again with the new password
+        navigate("/create-new-password", { state: { email, token: fullCode } });
       } else {
         throw new Error(res.Message || "Invalid token");
       }

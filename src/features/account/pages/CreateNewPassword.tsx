@@ -17,6 +17,7 @@ export default function CreateNewPassword() {
   const navigate = useNavigate();
   const location = useLocation();
   const email = location.state?.email;
+  const token = location.state?.token;
 
   const requirements = [
     { label: "At Least 8 Characters", check: password.length >= 8 },
@@ -34,7 +35,7 @@ export default function CreateNewPassword() {
 
     setLoading(true);
     try {
-      await setNewPassword(email, password);
+      await setNewPassword(email, password, token);
       setSuccess(true);
       toast.success("Password reset successfully");
       setTimeout(() => setShowSpinner(true), 2000);
