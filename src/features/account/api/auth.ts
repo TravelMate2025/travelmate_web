@@ -196,11 +196,13 @@ export const validateResetToken = async (email: string, token: string) => {
   }
 };
 
-export const setNewPassword = async (email: string, new_password: string) => {
+/** Forgot password: the emailed code (checked on the previous step) goes with
+ *  the new password; the server needs it to change the password. */
+export const setNewPassword = async (email: string, new_password: string, token?: string) => {
   try {
     const response = await axios.post(
       `${API_BASE_URL}/users/set_new_password/`,
-      { email, new_password },
+      { email, new_password, token },
       {
         headers: {
           "Content-Type": "application/json",

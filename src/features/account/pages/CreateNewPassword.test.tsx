@@ -30,7 +30,7 @@ const VALID_PASSWORD = "Secure@123";
 
 const renderWithEmail = (email: string | undefined) =>
   render(
-    <MemoryRouter initialEntries={[{ pathname: "/create-new-password", state: { email } }]}>
+    <MemoryRouter initialEntries={[{ pathname: "/create-new-password", state: { email, token: "1234" } }]}>
       <Routes>
         <Route path="/create-new-password" element={<CreateNewPassword />} />
       </Routes>
@@ -59,7 +59,7 @@ describe("CreateNewPassword", () => {
       await vi.runAllTimersAsync();
     });
 
-    expect(mockSetNewPassword).toHaveBeenCalledWith("user@example.com", VALID_PASSWORD);
+    expect(mockSetNewPassword).toHaveBeenCalledWith("user@example.com", VALID_PASSWORD, "1234");
     expect(mockNavigate).toHaveBeenCalledWith("/login", { state: { email: "user@example.com" } });
   });
 
