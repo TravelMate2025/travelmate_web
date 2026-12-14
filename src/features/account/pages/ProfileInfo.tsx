@@ -9,7 +9,6 @@ import DeleteAccountModal from "../components/DeleteAccountModal";
 import Navbar from "../../../pages/homePage/Navbar";
 import TravelmateApp from "../../../pages/homePage/TravelmateApp";
 import Footer from "../../../components/2Footer";
-import PaymentMethods from "../../../pages/PaymentMethods";
 import NotificationMethod from "./NotificationMethod";
 import { useMediaQuery } from "react-responsive";
 import { fetchUserProfile, UserProfile } from "../api/profile";
@@ -184,8 +183,6 @@ export default function ProfileInfo() {
                       </button>
                     </>
                   )}
-
-                  {activeTab === "Payment Method" && <PaymentMethods />}
                   {activeTab === "Notifications" && <NotificationMethod />}
                   {activeTab === "Security" && (
                     <div>
@@ -282,8 +279,6 @@ export default function ProfileInfo() {
                       </button>
                     </>
                   )}
-
-                  {activeTab === "Payment Method" && <PaymentMethods />}
                   {activeTab === "Notifications" && <NotificationMethod />}
                   {activeTab === "Security" && (
                     <div>
