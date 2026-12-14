@@ -79,9 +79,7 @@ const AboutPage = lazy(() => import("./pages/About").then(m => ({ default: m.Abo
 const PartnersPage = lazy(() => import("./pages/Partners").then(m => ({ default: m.PartnersPage })));
 const ContactPage = lazy(() => import("./pages/Contact").then(m => ({ default: m.ContactPage })));
 const RefundPolicyPage = lazy(() => import("./pages/RefundPolicy").then(m => ({ default: m.RefundPolicyPage })));
-const CookiePolicyPage = lazy(() => import("./pages/CookiePolicy").then(m => ({ default: m.CookiePolicyPage })));
-const PaymentMethodSettingsPage = lazy(() => import("./pages/settings/PaymentMethod").then(m => ({ default: m.PaymentMethodSettingsPage })));
-const ReviewsSettingsPage = lazy(() => import("./pages/settings/ReviewsPage").then(m => ({ default: m.ReviewsSettingsPage })));
+const CookiePolicyPage = lazy(() => import("./pages/CookiePolicy").then(m => ({ default: m.CookiePolicyPage })));const ReviewsSettingsPage = lazy(() => import("./pages/settings/ReviewsPage").then(m => ({ default: m.ReviewsSettingsPage })));
 const ProfilePage = lazy(() => import("./pages/settings/ProfilePage").then(m => ({ default: m.ProfilePage })));
 const AcademyRegisterPage = lazy(() => import("./pages/academy/AcademyRegisterPage").then(m => ({ default: m.AcademyRegisterPage })));
 const AcademyCheckInPage = lazy(() => import("./pages/academy/AcademyCheckInPage").then(m => ({ default: m.AcademyCheckInPage })));
@@ -205,14 +203,6 @@ function App() {
             </PrivateRoute>
           }
         /> 
-        <Route
-          path="/account/payment-method"
-          element={
-            <PrivateRoute>
-              <PaymentMethodSettingsPage />
-            </PrivateRoute>
-          }
-        />
         {FEATURES.stays && (
           <Route
             path="/account/reviews"

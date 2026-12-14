@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import api from "../../../api/services/api";
 import { ChatWebSocket } from "./websocket";
 
-vi.mock("../../../api/services/api", () => ({ default: { post: vi.fn() } }));
+vi.mock("../../../api/services/api", () => ({ default: { post: vi.fn() }, API_BASE_URL: "http://127.0.0.1:8000/api" }));
 
 const openedUrls: string[] = [];
 

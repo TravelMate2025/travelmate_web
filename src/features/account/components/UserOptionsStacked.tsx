@@ -3,7 +3,6 @@ import { performLogout } from "../slices/performLogout";
 import { useAppDispatch } from "../../../hooks/redux";
 import { FaRegUser, FaRegStar, FaRegBell } from "react-icons/fa";
 import { PiSignOutFill } from "react-icons/pi";
-import { MdCreditCard } from "react-icons/md";
 import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
 import { useState } from "react";
 
@@ -31,12 +30,6 @@ export default function UserOptionsStacked({ activeTab, handleOptionClick }: Use
       title: "Profile",
       description: "Update your personal details",
       onClick: () => handleOptionClick("Profile"),
-    },
-    {
-      icon: (isActive: boolean) => <MdCreditCard size={24} className={isActive ? "text-[#023E8A]" : "text-gray-800"} />,
-      title: "Payment Method",
-      description: "Manage your payment methods",
-      onClick: () => handleOptionClick("Payment Method"),
     },
     {
       icon: (isActive: boolean) => <FaRegBell size={24} className={isActive ? "text-[#023E8A]" : "text-gray-800"} />,

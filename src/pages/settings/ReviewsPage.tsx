@@ -1,5 +1,4 @@
 import { FaRegUser, FaRegBell, FaRegStar, FaAngleLeft } from "react-icons/fa";
-import { MdCreditCard } from "react-icons/md";
 import { PiSignOutFill } from "react-icons/pi";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import Navbar from "../homePage/Navbar";
@@ -26,13 +25,6 @@ export function ReviewsSettingsPage() {
       title: "Profile",
       description: "Update your personal details",
       link: "/account/profile",
-    },
-    {
-      icon: <MdCreditCard size={24} />,
-      title: "Payment Method",
-      description: "Manage your payment methods",
-      link: "/account/payment-method",
-      state: { activeTab: "Payment Method" },
     },
     {
       icon: <FaRegBell size={24} />,
@@ -101,7 +93,7 @@ export function ReviewsSettingsPage() {
                 <NavLink
                   key={index}
                   to={item.link || "#"}
-                  state={item.state}
+                 
                   className={`flex items-center gap-2 p-3 rounded-md transition 
                   ${isActive ? "text-blue-700" : ""}`}
                 >
