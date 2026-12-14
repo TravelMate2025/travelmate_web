@@ -4,7 +4,6 @@ import Footer from "../../../components/2Footer";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import TravelmateApp from "../../../pages/homePage/TravelmateApp";
 import { FaAngleLeft, FaRegBell, FaRegStar, FaRegUser } from "react-icons/fa";
-import { MdCreditCard } from "react-icons/md";
 import { PiSignOutFill } from "react-icons/pi";
 import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -77,13 +76,6 @@ function NotPreferencePresenter({
       title: "Profile",
       description: "Update your personal details",
       link: "/account/profile",
-    },
-    {
-      icon: <MdCreditCard size={24} />,
-      title: "Payment Method",
-      description: "Manage your payment methods",
-      link: "/account/payment-method",
-      state: { activeTab: "Payment Method" },
     },
     {
       icon: <FaRegBell size={24} />,
@@ -178,7 +170,7 @@ function NotPreferencePresenter({
                 <NavLink
                   key={index}
                   to={item.link || "#"}
-                  state={item.state}
+                 
                   className={`flex items-center gap-2 p-3 rounded-md cursor-pointer transition 
                   ${isActive ? "text-blue-700" : ""}`}
                 >

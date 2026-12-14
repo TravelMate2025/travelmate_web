@@ -5,7 +5,6 @@ import Footer from "../../../components/2Footer";
 import Breadcrumbs from "../../../components/Breadcrumbs"
 import Navbar from "../../../pages/homePage/Navbar";
 import TravelmateApp from "../../../pages/homePage/TravelmateApp";
-import { MdCreditCard } from "react-icons/md";
 import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
 import { RootState } from "../../../store"
 import { useState } from "react";
@@ -40,13 +39,6 @@ function Security() {
         title: "Profile",
         description: "Update your personal details",
         link: "/account/profile",
-        },
-        {
-        icon: <MdCreditCard size={24} />,
-        title: "Payment Method",
-        description: "Manage your payment methods",
-        link: "/account/payment-method",
-        state: { activeTab: "Payment Method" },
         },
         {
         icon: <FaRegBell size={24} />,
@@ -141,7 +133,7 @@ function Security() {
 
                 if (item.link) {
                 return (
-                    <NavLink key={index} to={item.link} state={item.state} className="text-left w-full">
+                    <NavLink key={index} to={item.link} className="text-left w-full">
                     {content}
                     </NavLink>
                 );

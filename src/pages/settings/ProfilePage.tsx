@@ -1,5 +1,4 @@
 import { FaRegUser, FaRegBell, FaRegStar, FaAngleLeft } from "react-icons/fa";
-import { MdCreditCard } from "react-icons/md";
 import { PiSignOutFill } from "react-icons/pi";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import Navbar from "../homePage/Navbar";
@@ -17,7 +16,7 @@ export function ProfilePage() {
   const breadcrumbs = [
     { name: "Home", link: "/" },
     { name: "Account", link: "/account" },
-    { name: "Payment Method" },
+    { name: "Profile" },
   ];
 
   const options = [
@@ -26,13 +25,6 @@ export function ProfilePage() {
       title: "Profile",
       description: "Update your personal details",
       link: "/account/profile",
-    },
-    {
-      icon: <MdCreditCard size={24} />,
-      title: "Payment Method",
-      description: "Manage your payment methods",
-      link: "/account/payment-method",
-      state: { activeTab: "Payment Method" },
     },
     {
       icon: <FaRegBell size={24} />,
@@ -77,7 +69,7 @@ export function ProfilePage() {
           >
             <FaAngleLeft size={28} />
           </div>
-          <span className="text-2xl font-semibold">Payment Method</span>
+          <span className="text-2xl font-semibold">Profile</span>
         </Link>
 
         <div className="hidden md:block">
@@ -101,7 +93,7 @@ export function ProfilePage() {
                 <NavLink
                   key={index}
                   to={item.link || "#"}
-                  state={item.state}
+                 
                   className={`flex items-center gap-2 p-3 rounded-md transition 
                   ${isActive ? "text-blue-700" : ""}`}
                 >

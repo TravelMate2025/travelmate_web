@@ -3,7 +3,6 @@ import { performLogout } from "../slices/performLogout";
 import { useAppDispatch } from "../../../hooks/redux";
 import { FaRegUser, FaRegStar, FaRegBell } from "react-icons/fa";
 import { PiSignOutFill } from "react-icons/pi";
-import { MdCreditCard } from "react-icons/md";
 import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
 import ArrowForwardIosOutlinedIcon from "@mui/icons-material/ArrowForwardIosOutlined";
 import { useState } from "react";
@@ -29,13 +28,6 @@ export default function UserOptions() {
       title: "Profile",
       description: "Update your personal details",
       link: "/account/profile",
-    },
-    {
-      icon: <MdCreditCard size={24} />,
-      title: "Payment Method",
-      description: "Manage your payment methods",
-      link: "/account/payment-method",
-      state: { activeTab: "Payment Method" },
     },
     {
       icon: <FaRegBell size={24} />,
@@ -104,7 +96,6 @@ export default function UserOptions() {
             <NavLink
               key={index}
               to={item.link}
-              state={item.state}
               className="text-left"
             >
               {content}
