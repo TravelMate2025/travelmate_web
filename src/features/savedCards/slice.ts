@@ -10,9 +10,11 @@ export interface SavedCardsState {
   confirmWith: ConfirmMethod[];
   passkeys: Passkey[];
   status: "idle" | "loading" | "ready" | "failed";
+  /** The Face ID devices list has arrived (separately from the cards). */
+  passkeysLoaded: boolean;
 }
 
-const initialState: SavedCardsState = { cards: [], hasPasskey: false, confirmWith: [], passkeys: [], status: "idle" };
+const initialState: SavedCardsState = { cards: [], hasPasskey: false, confirmWith: [], passkeys: [], status: "idle", passkeysLoaded: false };
 
 export const fetchSavedCards = createAsyncThunk("savedCards/fetch", () => savedCardsApi.listCards());
 export const makeDefaultCard = createAsyncThunk("savedCards/makeDefault", async (cardId: string) => {
@@ -58,6 +60,7 @@ const savedCardsSlice = createSlice({
       builder.addCase(thunk.fulfilled, (state, action) => {
         state.passkeys = action.payload;
         state.hasPasskey = action.payload.length > 0;
+        state.passkeysLoaded = true;
       });
     }
   },
