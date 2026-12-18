@@ -8,6 +8,7 @@ import { HoldOutcome } from "../components/pay/HoldOutcome";
 import { FailedAfterPayment } from "../components/status/FailedAfterPayment";
 import { ProgressList, ReferenceBoxes, StatusHero, TripCard } from "../components/status/StatusParts";
 import { useBookingStatusPage } from "../hooks/useBookingStatusPage";
+import { FaceIdOffer } from "../../savedCards/components/FaceIdOffer";
 import { flightStepPath } from "../../shared/bookingFlowRoutes";
 
 // /flights/bookings/:bookingId/status (mock: Status). Signed-in only (App.tsx).
@@ -59,6 +60,8 @@ const FlightBookingStatusPage = () => {
                   <ReferenceBoxes booking={booking} />
                   <ProgressList steps={bookingSteps(booking)} label="Booking progress" />
                 </section>
+                {/* This payment saved a card: offer Face ID for next time (saved cards mock 5) */}
+                {booking.payment?.card && booking.payment.method !== "saved_card" && <FaceIdOffer savedCardLabel={booking.payment.card} />}
                 <TripCard booking={booking} />
                 <div className="flex flex-wrap gap-3">
                   <Link to={page.managePath} className={`${BUTTON} bg-[#023E8A] text-white`}>

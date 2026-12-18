@@ -9,6 +9,7 @@
 //   VITE_FEATURE_TRANSFERS=on   Airport transfers
 //   VITE_FEATURE_FLIGHTS=on     Flights
 //   VITE_FEATURE_APP_PROMO=on   "Get the TravelMate App" section (once the app is in the stores)
+//   VITE_FEATURE_SAVED_CARDS=on Saved cards for flight payments (needs Flights on; saved_cards_plan.md)
 
 const isOn = (value: string | undefined) => value === "on";
 
@@ -17,6 +18,7 @@ export const FEATURES = {
   transfers: isOn(import.meta.env.VITE_FEATURE_TRANSFERS),
   flights: isOn(import.meta.env.VITE_FEATURE_FLIGHTS),
   appPromo: isOn(import.meta.env.VITE_FEATURE_APP_PROMO),
+  savedCards: isOn(import.meta.env.VITE_FEATURE_FLIGHTS) && isOn(import.meta.env.VITE_FEATURE_SAVED_CARDS),
 } as const;
 
 /** Bookings made on TravelMate itself (My bookings, Favorites): only when a product we book is on. */
@@ -31,7 +33,7 @@ export const HOTELS_ONLY = !HAS_TRAVELMATE_BOOKINGS;
 export const HOME_IS_HOTELS = !(FEATURES.stays || FEATURES.transfers);
 
 /** Account sidebar links: Reviews are stay reviews, so only with Stays on. */
-export const showAccountLink = (item: { link?: string }) => FEATURES.stays || item.link !== "/account/reviews";
+export const showAccountLink = (item: { link?: string; title?: string }) => FEATURES.stays || item.link !== "/account/reviews";
 
 const ON_PRODUCTS = [
   "hotels",

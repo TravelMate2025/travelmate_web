@@ -1,4 +1,5 @@
 import { useNavigate, NavLink } from "react-router-dom";
+import { savedCardsAccountLinks, type AccountMenuItem } from "../../savedCards/accountLink";
 import { performLogout } from "../slices/performLogout";
 import { useAppDispatch } from "../../../hooks/redux";
 import { FaRegUser, FaRegStar, FaRegBell } from "react-icons/fa";
@@ -22,7 +23,7 @@ export default function UserOptions() {
   };
   
 
-  const options = [
+  const options: AccountMenuItem[] = [
     {
       icon: <FaRegUser size={24} />,
       title: "Profile",
@@ -41,6 +42,7 @@ export default function UserOptions() {
       description: "Manage your Email and Password",
       link: "/account/security",
     },
+    ...savedCardsAccountLinks,
     {
       icon: <FaRegStar size={24} />,
       title: "Reviews",

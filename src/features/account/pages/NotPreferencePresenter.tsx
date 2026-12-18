@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { savedCardsAccountLinks, type AccountMenuItem } from "../../savedCards/accountLink";
 import Navbar from "../../../pages/homePage/Navbar";
 import Footer from "../../../components/2Footer";
 import Breadcrumbs from "../../../components/Breadcrumbs";
@@ -70,7 +71,7 @@ function NotPreferencePresenter({
     { name: "Notifications" },
   ];
 
-  const options = [
+  const options: AccountMenuItem[] = [
     {
       icon: <FaRegUser size={24} />,
       title: "Profile",
@@ -89,6 +90,7 @@ function NotPreferencePresenter({
       description: "Manage your Email and Password",
       link: "/account/security",
     },
+    ...savedCardsAccountLinks,
     {
       icon: <FaRegStar size={24} />,
       title: "Reviews",
