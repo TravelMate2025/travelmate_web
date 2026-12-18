@@ -25,6 +25,7 @@ export default defineConfig({
       VITE_FEATURE_TRANSFERS: "on",
       VITE_FEATURE_FLIGHTS: "on",
       VITE_FEATURE_APP_PROMO: "on",
+      VITE_FEATURE_SAVED_CARDS: "on",
     },
     timeout: 120_000,
   },

@@ -1,4 +1,5 @@
 import { useSelector } from "react-redux";
+import { savedCardsAccountLinks, type AccountMenuItem } from "../../savedCards/accountLink";
 import { useNavigate, NavLink, Link } from "react-router-dom";
 import { FaAngleLeft, FaAngleRight, FaRegBell, FaRegStar, FaRegUser } from "react-icons/fa";
 import Footer from "../../../components/2Footer";
@@ -33,7 +34,7 @@ function Security() {
         navigate("/create-account");
     };
 
-    const options = [
+    const options: AccountMenuItem[] = [
         {
         icon: <FaRegUser size={24} />,
         title: "Profile",
@@ -52,6 +53,7 @@ function Security() {
         description: "Manage your Email and Password",
         link: "/account/security",
         },
+        ...savedCardsAccountLinks,
         {
         icon: <FaRegStar size={24} />,
         title: "Reviews",

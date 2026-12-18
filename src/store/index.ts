@@ -13,6 +13,7 @@ import { PersistPartial } from "redux-persist/es/persistReducer";
 
 import flightsReducer, { PERSISTED_FLIGHT_KEYS } from "../features/flights/slice";
 import carsReducer from "../features/car_rentals/carPaymentSlice";
+import savedCardsReducer from "../features/savedCards/slice";
 import type { AuthState } from "../features/account/slices/authSlice";
 
 const persistStorage = (storage as typeof storage & { default?: typeof storage }).default ?? storage;
@@ -29,6 +30,8 @@ const appReducer = combineReducers({
     flightsReducer
   ),
   cars: carsReducer,
+  // Not persisted: read from the server when needed (saved cards, Face ID devices)
+  savedCards: savedCardsReducer,
 });
 
 // Logging out (by the user, or by the API client when a session can't be
@@ -37,7 +40,7 @@ const appReducer = combineReducers({
 // slice clears its own booking data on the same action.
 export const rootReducer = (state: Parameters<typeof appReducer>[0], action: UnknownAction) => {
   if (action.type === logout.type && state) {
-    return appReducer({ ...state, auth: undefined, profile: undefined, stays: undefined, cars: undefined }, action);
+    return appReducer({ ...state, auth: undefined, profile: undefined, stays: undefined, cars: undefined, savedCards: undefined }, action);
   }
   return appReducer(state, action);
 };

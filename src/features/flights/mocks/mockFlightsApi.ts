@@ -514,6 +514,27 @@ export const mockFlightsApi: FlightsApi = {
     };
   },
 
+  // Browser tests only: a saved-card payment that needs no bank check
+  async payWithSavedCard(bookingId, { currency }) {
+    await wait(300);
+    const booking = readBooking(bookingId);
+    if (booking.status !== "HELD") throw new FlightApiError("VALIDATION", "This booking can't be paid now.");
+    bookings[bookingId] = {
+      ...booking,
+      status: "PAID",
+      holdExpiresAt: null,
+      payment: {
+        status: "PAID",
+        paidAt: new Date().toISOString(),
+        amount: { amount: booking.payable.find((p) => p.currency === currency)?.total ?? booking.total.amount, currency },
+        method: "saved_card",
+        card: "Visa •••• 4242",
+      },
+    };
+    persist();
+    return { next: "done" };
+  },
+
   async listBookings() {
     await wait(400);
     return Object.keys(bookings)

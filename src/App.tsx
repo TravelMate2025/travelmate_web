@@ -8,6 +8,7 @@ import PrivateRoute from "./routes/PrivateRoute";
 import { bookingFlowRoutes } from "./features/shared/bookingFlowRoutes";
 import { hotelsRoutes } from "./features/hotels/routes";
 import { FEATURES, HAS_TRAVELMATE_BOOKINGS, HOME_IS_HOTELS } from "./config/features";
+import { SAVED_CARDS_PATH } from "./features/savedCards/accountLink";
 
 // Eagerly loaded — lightweight, always needed on first paint
 import Home from "./pages/Home";
@@ -21,6 +22,7 @@ const ResetPassword = lazy(() => import("./features/account/pages/ResetPassword"
 const ProfileInfo = lazy(() => import("./features/account/pages/ProfileInfo"));
 const Profile = lazy(() => import("./features/account/pages/Account"));
 const Security = lazy(() => import("./features/account/pages/Security"));
+const SavedCardsPage = lazy(() => import("./features/savedCards/pages/SavedCardsPage"));
 const UpdateEmailContainer = lazy(() => import("./features/account/pages/UpdateEmailContainer"));
 const UpdatePasswordContainer = lazy(() => import("./features/account/pages/UpdatePasswordContainer"));
 const NotificationContainer = lazy(() => import("./features/account/pages/NotificationContainer"));
@@ -187,6 +189,16 @@ function App() {
           />
         )}
 
+        {FEATURES.savedCards && (
+          <Route
+            path={SAVED_CARDS_PATH}
+            element={
+              <PrivateRoute>
+                <SavedCardsPage />
+              </PrivateRoute>
+            }
+          />
+        )}
         <Route
           path="/account/security"
           element={

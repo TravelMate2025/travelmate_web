@@ -15,6 +15,10 @@ import { criteriaToQuery } from "../search/criteriaUrl";
 import { holdFlightBooking, refreshFlightBooking } from "../slice";
 import type { CurrencyCode } from "../types";
 import { useFlightCurrency } from "./useFlightCurrency";
+import { FEATURES } from "../../../config/features";
+import { NEW_PAYMENT } from "../../savedCards/components/PayWithSavedCards";
+import { useSavedCardPayment } from "../../savedCards/hooks/useSavedCardPayment";
+import { fetchSavedCards } from "../../savedCards/slice";
 
 export type ReviewView = "holding" | "held" | "expired" | "unavailable" | "error";
 
@@ -42,13 +46,17 @@ export const useReviewPayPage = () => {
 
   // After a reload only the booking id survives (traveller details are never stored):
   // read that booking back before deciding anything, so the seats are never held twice.
+  // "Resuming" lasts until that read has finished: the booking state isn't marked
+  // loading for it, so any re-render in between (e.g. saved cards arriving) used
+  // to end it early and send the customer back to the travellers step.
   const resumeRequested = useRef(false);
+  const [resumeFinished, setResumeFinished] = useState(false);
   useEffect(() => {
     if (!token || booking || !savedBookingId || resumeRequested.current) return;
     resumeRequested.current = true;
-    dispatch(refreshFlightBooking(savedBookingId));
+    dispatch(refreshFlightBooking(savedBookingId)).finally(() => setResumeFinished(true));
   }, [booking, dispatch, savedBookingId, token]);
-  const resuming = Boolean(savedBookingId) && !booking && bookingState.status !== "failed" && (!resumeRequested.current || bookingState.status === "loading");
+  const resuming = Boolean(savedBookingId) && !booking && bookingState.status !== "failed" && !resumeFinished;
 
   // No booking and no traveller details for this offer: they're entered on the step before
   useEffect(() => {
@@ -106,12 +114,38 @@ export const useReviewPayPage = () => {
 
   const payable = booking?.payable.find((p) => p.currency === payCurrency) ?? null;
 
+  // ---- saved cards (saved_cards_plan.md): pay with one, or tick "Save this card"
+  const savedCards = useSelector((state: RootState) => state.savedCards.cards);
+  const savedCardsStatus = useSelector((state: RootState) => state.savedCards.status);
+  const [payWith, setPayWith] = useState<string | null>(null);
+  const [saveCard, setSaveCard] = useState(false);
+  useEffect(() => {
+    if (FEATURES.savedCards) dispatch(fetchSavedCards());
+  }, [dispatch]);
+  useEffect(() => {
+    // Once the cards are in: the default card, else a new payment
+    if (payWith === null && savedCardsStatus !== "idle" && savedCardsStatus !== "loading") {
+      setPayWith(savedCards.find((c) => c.isDefault)?.id ?? savedCards[0]?.id ?? NEW_PAYMENT);
+    }
+  }, [payWith, savedCards, savedCardsStatus]);
+  const selectedCard = savedCards.find((c) => c.id === payWith) ?? null;
+  const savedPayment = useSavedCardPayment({
+    bookingId: booking?.id ?? null,
+    currency: payCurrency,
+    card: selectedCard,
+    onCardFailed: useCallback(() => setPayWith(NEW_PAYMENT), []),
+  });
+
   const pay = useCallback(async () => {
     if (!booking || !agreed) return;
+    if (selectedCard) {
+      savedPayment.start();
+      return;
+    }
     setPaying(true);
     setPayError(null);
     try {
-      const { checkoutUrl } = await flightsApi.startCheckout(booking.id, payCurrency);
+      const { checkoutUrl } = await flightsApi.startCheckout(booking.id, payCurrency, { saveCard: FEATURES.savedCards && saveCard });
       // Flutterwave's hosted page is another site; the fake API returns an in-app path
       if (checkoutUrl.startsWith("/")) navigate(checkoutUrl);
       else window.location.assign(checkoutUrl);
@@ -123,7 +157,7 @@ export const useReviewPayPage = () => {
       }
       setPayError(error instanceof FlightApiError ? error.message : "We couldn't start the payment. Please try again.");
     }
-  }, [agreed, booking, dispatch, navigate, payCurrency]);
+  }, [agreed, booking, dispatch, navigate, payCurrency, saveCard, savedPayment, selectedCard]);
 
   const resultsPath = useMemo(() => {
     if (!lastCriteria) return flightsLandingPath();
@@ -161,8 +195,16 @@ export const useReviewPayPage = () => {
     agreed,
     setAgreed,
     pay,
-    paying,
-    payError,
+    paying: paying || savedPayment.busy,
+    payError: payError ?? savedPayment.error,
+    savedCards: FEATURES.savedCards ? savedCards : [],
+    payWith: payWith ?? NEW_PAYMENT,
+    setPayWith,
+    selectedCard,
+    saveCard,
+    setSaveCard,
+    showSaveCard: FEATURES.savedCards && !selectedCard,
+    savedPayment,
     priceChangePending: Boolean(booking?.priceChange?.direction === "UP" && !priceChangeAccepted),
     acceptPriceChange: () => setPriceChangeAccepted(true),
     releaseAndSeeOtherFlights,

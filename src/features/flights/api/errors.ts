@@ -11,6 +11,10 @@ const KNOWN_CODES: readonly FlightErrorCode[] = [
   "NOT_FOUND",
   "NETWORK",
   "UNKNOWN",
+  "CARD_DECLINED",
+  "CARD_EXPIRED",
+  "CARD_UNAVAILABLE",
+  "NOT_CONFIRMED",
 ];
 
 export class FlightApiError extends Error {
