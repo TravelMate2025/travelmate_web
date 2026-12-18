@@ -25,7 +25,7 @@ type Removing = { kind: "card"; card: SavedCard } | { kind: "device"; passkey: P
 
 export const SavedCardsPanel = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { cards, passkeys, status } = useSelector((state: RootState) => state.savedCards);
+  const { cards, passkeys, status, passkeysLoaded } = useSelector((state: RootState) => state.savedCards);
   const userId = useSelector((state: RootState) => state.auth.user?.id ?? null);
   const [canFaceId, setCanFaceId] = useState(false);
   const [thisDevice, setThisDevice] = useState<string | null>(() => thisDevicePasskey(userId));
@@ -40,13 +40,15 @@ export const SavedCardsPanel = () => {
     deviceCanUseFaceId().then(setCanFaceId);
   }, [dispatch]);
 
-  // This browser's key was removed elsewhere: forget it here too
+  // This browser's key was removed elsewhere: forget it here too. Only once the
+  // devices list itself has arrived: the cards often come first, and checking
+  // then used to make this browser forget it was set up for Face ID.
   useEffect(() => {
-    if (userId != null && thisDevice && status === "ready" && !passkeys.some((p) => p.id === thisDevice)) {
+    if (userId != null && thisDevice && passkeysLoaded && !passkeys.some((p) => p.id === thisDevice)) {
       forgetThisDevice(userId);
       setThisDevice(null);
     }
-  }, [passkeys, status, thisDevice, userId]);
+  }, [passkeys, passkeysLoaded, thisDevice, userId]);
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);

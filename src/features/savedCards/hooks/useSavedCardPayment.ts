@@ -4,11 +4,15 @@ import { useNavigate } from "react-router-dom";
 import type { AppDispatch, RootState } from "../../../store";
 import { flightBookingStatusPath } from "../../shared/bookingFlowRoutes";
 import { flightsApi, FlightApiError } from "../../flights/api";
+import { refreshFlightBooking } from "../../flights/slice";
 import type { CurrencyCode } from "../../flights/types";
 import { savedCardsApi, SavedCardsApiError } from "../api";
 import { fetchSavedCards } from "../slice";
 import type { ConfirmProof, SavedCard } from "../types";
 import { credentialJson, deviceCanUseFaceId, isCancelled, requestOptions, thisDevicePasskey } from "../webauthn";
+
+/** The booking itself can't be paid (already paid, time ran out, cancelled). */
+const BOOKING_CODES = ["ALREADY_PAID", "HOLD_EXPIRED", "BOOKING_CLOSED"];
 
 const message = (error: unknown, fallback: string) =>
   error instanceof FlightApiError || error instanceof SavedCardsApiError ? error.message : fallback;
@@ -46,6 +50,19 @@ export const useSavedCardPayment = (options: {
   }, [hasPasskey, userId]);
 
   const target = useCallback(() => (bookingId && card ? { bookingId, cardId: card.id, currency } : null), [bookingId, card, currency]);
+
+  /** The booking can't be paid any more: close the box, say why, and reload it so the page shows its real state. */
+  const bookingGone = useCallback(
+    (err: unknown) => {
+      if (!(err instanceof SavedCardsApiError) || !BOOKING_CODES.includes(err.code)) return false;
+      setConfirmOpen(false);
+      setConfirmError(null);
+      setError(err.message);
+      if (bookingId) dispatch(refreshFlightBooking(bookingId));
+      return true;
+    },
+    [bookingId, dispatch],
+  );
 
   const charge = useCallback(
     async (approvalId: string) => {
@@ -89,6 +106,7 @@ export const useSavedCardPayment = (options: {
     } catch (err) {
       setBusy(false);
       if (isCancelled(err)) return; // closed the Face ID prompt: back to the pay page, nothing charged
+      if (bookingGone(err)) return;
       if (err instanceof SavedCardsApiError && (err.code === "NO_PASSKEY" || err.code === "NOT_VERIFIED")) {
         setConfirmError(err.code === "NOT_VERIFIED" ? err.message : null);
         setConfirmOpen(true); // fall back to the password / Google
@@ -96,7 +114,7 @@ export const useSavedCardPayment = (options: {
       }
       setError(message(err, "Face ID didn't work. Please try again or pay another way."));
     }
-  }, [charge, faceIdHere, target]);
+  }, [bookingGone, charge, faceIdHere, target]);
 
   const confirm = useCallback(
     async (proof: ConfirmProof) => {
@@ -110,10 +128,11 @@ export const useSavedCardPayment = (options: {
         await charge(approval.approvalId);
       } catch (err) {
         setBusy(false);
+        if (bookingGone(err)) return;
         setConfirmError(message(err, "That didn't work. Please try again."));
       }
     },
-    [charge, target],
+    [bookingGone, charge, target],
   );
 
   return {

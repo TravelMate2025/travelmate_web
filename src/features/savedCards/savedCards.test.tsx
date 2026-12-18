@@ -8,6 +8,8 @@ import authReducer, { loginSuccess } from "../account/slices/authSlice";
 import { FlightApiError } from "../flights/api/errors";
 import { PaymentCard } from "../flights/components/pay/PaymentCard";
 import { useSavedCardPayment } from "./hooks/useSavedCardPayment";
+import { SavedCardsPanel } from "./components/SavedCardsPanel";
+import { rememberThisDevice, thisDevicePasskey } from "./webauthn";
 import savedCardsReducer, { fetchSavedCards } from "./slice";
 import type { SavedCard } from "./types";
 
@@ -17,8 +19,9 @@ const { api, flights } = vi.hoisted(() => ({
     approveByConfirming: vi.fn(),
     approvePasskeyOptions: vi.fn(),
     approveWithPasskey: vi.fn(),
+    listPasskeys: vi.fn(),
   },
-  flights: { payWithSavedCard: vi.fn() },
+  flights: { payWithSavedCard: vi.fn(), getBooking: vi.fn() },
 }));
 vi.mock("./api", async (importOriginal) => ({ ...(await importOriginal<typeof import("./api")>()), savedCardsApi: api }));
 vi.mock("../flights/api", async (importOriginal) => ({ ...(await importOriginal<typeof import("../flights/api")>()), flightsApi: flights }));
@@ -130,5 +133,56 @@ describe("the Payment card", () => {
     fireEvent.click(tick);
     expect(onSaveCardChange).toHaveBeenCalledWith(true);
     expect(screen.getByRole("button", { name: /Pay \$622\.34 securely/ })).toBeInTheDocument();
+  });
+});
+
+describe("bookings that can't be paid any more", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("an already-paid booking closes the box, says so, and reloads the booking", async () => {
+    const { SavedCardsApiError } = await import("./api");
+    api.approveByConfirming.mockRejectedValue(new SavedCardsApiError("ALREADY_PAID", "This booking is already paid."));
+    flights.getBooking.mockResolvedValue({ id: "b-1", status: "PAID" });
+    const { result } = renderHook(() => useSavedCardPayment({ bookingId: "b-1", currency: "NGN", card: VISA, onCardFailed: vi.fn() }), { wrapper: wrapper(makeStore()) });
+    await act(() => result.current.start());
+    await act(() => result.current.confirm({ googleAccessToken: "ya29.x" }));
+    expect(result.current.confirmOpen).toBe(false);
+    expect(result.current.error).toBe("This booking is already paid.");
+    await waitFor(() => expect(flights.getBooking).toHaveBeenCalledWith("b-1"));
+  });
+});
+
+describe("Account → Saved cards remembers this browser's Face ID", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  it("isn't forgotten while the devices list is still on its way", async () => {
+    rememberThisDevice(7, "pk-1");
+    let sendDevices: (v: unknown) => void = () => undefined;
+    api.listCards.mockResolvedValue({ cards: [VISA], hasPasskey: true, confirmWith: ["google"] });
+    api.listPasskeys.mockReturnValue(new Promise((resolve) => (sendDevices = resolve)));
+    const store = makeStore();
+    await store.dispatch(fetchSavedCards()); // the pay page loaded the cards earlier, not the devices
+    render(<SavedCardsPanel />, { wrapper: wrapper(store) });
+    await screen.findByText("Visa •••• 4242");
+    await new Promise((r) => setTimeout(r, 50));
+    expect(thisDevicePasskey(7)).toBe("pk-1");
+    await act(async () => sendDevices({ passkeys: [{ id: "pk-1", name: "Mac", createdAt: "2026-12-18T10:00:00Z", lastUsedAt: null }] }));
+    expect(await screen.findByText("This device")).toBeInTheDocument();
+    expect(thisDevicePasskey(7)).toBe("pk-1");
+  });
+
+  it("is forgotten when the devices list says it was removed elsewhere", async () => {
+    rememberThisDevice(7, "pk-gone");
+    api.listCards.mockResolvedValue({ cards: [], hasPasskey: false, confirmWith: ["google"] });
+    api.listPasskeys.mockResolvedValue({ passkeys: [] });
+    render(<SavedCardsPanel />, { wrapper: wrapper(makeStore()) });
+    await waitFor(() => expect(thisDevicePasskey(7)).toBeNull());
   });
 });

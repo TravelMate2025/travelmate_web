@@ -33,7 +33,9 @@ export const useAddThisDevice = (onAdded?: () => void) => {
         onAdded?.();
       } catch (err) {
         setError(
-          isCancelled(err)
+          err instanceof DOMException && err.name === "InvalidStateError"
+            ? "This device is already set up for Face ID. Remove it from the list of devices, then add it again."
+            : isCancelled(err)
             ? "Face ID was cancelled. Try again when you're ready."
             : err instanceof SavedCardsApiError
               ? err.message
