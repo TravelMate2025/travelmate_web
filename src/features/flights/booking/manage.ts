@@ -38,6 +38,8 @@ export const statusBadge = (booking: FlightBooking): StatusBadge => {
       return { text: "Cancellation requested", tone: "amber" };
     case "CANCELLED":
       if (!booking.refund) return { text: "Cancelled", tone: "grey" };
+      if (booking.refund.cause === "NOT_TICKETED" && !delayed)
+        return refunded ? { text: "Ticket not issued · refunded", tone: "grey" } : { text: "Ticket not issued · refund in progress", tone: "grey" };
       if (delayed) return { text: "Cancelled · refund delayed", tone: "amber" };
       return refunded ? { text: "Cancelled · refunded", tone: "grey" } : { text: "Cancelled · refund in progress", tone: "grey" };
   }
@@ -314,7 +316,7 @@ export const refundAmountText = (booking: FlightBooking) => {
 /** The refund card's heading: an estimate only while the airline may give back less than was paid (a void returns it all). */
 export const refundHeading = (booking: FlightBooking) => {
   const refund = booking.refund;
-  if (booking.status === "FAILED") return "Full refund";
+  if (booking.status === "FAILED" || refund?.cause === "NOT_TICKETED") return "Full refund";
   const all = refund && booking.payment && Number(refund.amount.amount) === Number(booking.payment.amount.amount);
   return refund?.airlineConfirmed === false && !all ? "Estimated refund" : "Your refund";
 };
