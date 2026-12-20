@@ -32,6 +32,8 @@ export const statusBadge = (booking: FlightBooking): StatusBadge => {
       if (booking.failure?.stage !== "AFTER_PAYMENT") return { text: "Not booked", tone: "red" };
       if (delayed) return { text: "Not booked · refund delayed", tone: "red" };
       return refunded ? { text: "Not booked · refunded", tone: "grey" } : { text: "Not booked · refund in progress", tone: "red" };
+    case "NOT_TICKETED":
+      return { text: "Ticket not issued · we’ll contact you", tone: "red" };
     case "CANCELLATION_REQUESTED":
       return { text: "Cancellation requested", tone: "amber" };
     case "CANCELLED":
@@ -61,6 +63,7 @@ export const listStatus = (booking: FlightBooking, now = Date.now()) => {
     case "HELD":
     case "PAID":
     case "TICKETING":
+    case "NOT_TICKETED": // stays with upcoming trips until our team rebooks or refunds it
       return "confirmed";
     case "TICKETED":
       return localDate(lastArrival(booking.offer)).getTime() < now ? "completed" : "confirmed";
@@ -282,11 +285,13 @@ export const changedSegmentIds = (booking: FlightBooking) => new Set(booking.sch
 export const segmentState = (booking: FlightBooking, segmentIds: string[]) =>
   booking.status === "CANCELLATION_REQUESTED"
     ? "cancellation requested"
-    : ["CANCELLED", "HOLD_EXPIRED", "FAILED"].includes(booking.status)
-      ? "cancelled"
-      : segmentIds.some((id) => changedSegmentIds(booking).has(id))
-        ? "time changed"
-        : "confirmed";
+    : booking.status === "NOT_TICKETED"
+      ? "seats released"
+      : ["CANCELLED", "HOLD_EXPIRED", "FAILED"].includes(booking.status)
+        ? "cancelled"
+        : segmentIds.some((id) => changedSegmentIds(booking).has(id))
+          ? "time changed"
+          : "confirmed";
 
 /** A segment's departure and arrival with any schedule change applied. */
 export const segmentTimes = (booking: FlightBooking, segment: Segment) => {

@@ -1,5 +1,6 @@
 import CheckIcon from "@mui/icons-material/Check";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
+import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import { format } from "date-fns";
 import { bagsText } from "../../booking/bags";
 import { segmentTimes } from "../../booking/manage";
@@ -14,7 +15,7 @@ const HINT = "text-[0.8125rem] text-[#4E4F52]";
 const TYPE: Record<TravelerType, string> = { ADULT: "Adult", CHILD: "Child", HELD_INFANT: "Infant on lap", SEATED_INFANT: "Infant in own seat" };
 
 interface HeroProps {
-  tone: "blue" | "green";
+  tone: "blue" | "green" | "red";
   title: string;
   text: string;
 }
@@ -24,9 +25,11 @@ export const StatusHero = ({ tone, title, text }: HeroProps) => (
   <div className="flex items-center gap-4">
     <span
       aria-hidden
-      className={`inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white ${tone === "green" ? "bg-[#1F7A47]" : "bg-[#023E8A]"}`}
+      className={`inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-white ${
+        tone === "green" ? "bg-[#1F7A47]" : tone === "red" ? "bg-[#B42318]" : "bg-[#023E8A]"
+      }`}
     >
-      {tone === "green" ? <CheckIcon /> : <HourglassEmptyIcon />}
+      {tone === "green" ? <CheckIcon /> : tone === "red" ? <PriorityHighIcon /> : <HourglassEmptyIcon />}
     </span>
     <div>
       <h1 className="mb-1 text-[1.75rem] font-bold text-[#181818]">{title}</h1>
