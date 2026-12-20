@@ -296,6 +296,7 @@ export type FlightBookingStatus =
   | "TICKETING" // with the consolidator
   | "TICKETED"
   | "FAILED" // could not book or ticket; see failure
+  | "NOT_TICKETED" // paid, but the ticket wasn't issued by the deadline; our team rebooks or refunds in full
   | "CANCELLATION_REQUESTED"
   | "CANCELLED";
 

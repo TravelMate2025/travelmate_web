@@ -44,6 +44,12 @@ const FlightManageBookingPage = () => {
                   <StatusBadge badge={statusBadge(booking)} />
                 </div>
               </div>
+              {booking.status === "NOT_TICKETED" && (
+                <p role="status" className="rounded-xl border border-[#F3C3BE] bg-[#FDF0EE] p-4 text-[0.9375rem] text-[#7A1E14]">
+                  We couldn’t issue your ticket in time, so the airline released the seats. Our team will contact you to rebook your
+                  trip or refund you in full. You don’t need to do anything.
+                </p>
+              )}
               {!ENDED.includes(booking.status) && scheduleAlerts(booking).map((alert) => <ScheduleChangeAlert key={alert.key} alert={alert} />)}
               {ENDED.includes(booking.status) && <RefundCard booking={booking} />}
               <ItineraryCard
