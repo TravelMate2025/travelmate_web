@@ -141,7 +141,12 @@ export const refundSteps = (booking: FlightBooking): ProgressStep[] => {
   return [
     {
       title: "Refund started",
-      detail: booking.status === "FAILED" ? "Automatically, the moment the booking failed." : "When you cancelled.",
+      detail:
+        booking.status === "FAILED"
+          ? "Automatically, the moment the booking failed."
+          : refund?.cause === "NOT_TICKETED"
+            ? "In full, because we couldn’t issue your ticket in time."
+            : "When you cancelled.",
       state: "done",
     },
     processing,

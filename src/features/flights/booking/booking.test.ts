@@ -64,6 +64,16 @@ describe("booking status", () => {
     expect(toBookingRow(late, Date.parse("2026-11-14T00:00:00Z")).status).toBe("confirmed");
   });
 
+  it("explains a full refund our team sent for a ticket not issued in time", () => {
+    const refunded = booking({
+      status: "CANCELLED",
+      refund: { status: "PROCESSING", amount: { amount: "787.70", currency: "USD" }, airlineConfirmed: null, cause: "NOT_TICKETED", startedAt: "2026-11-14T10:00:00Z", completedAt: null },
+    });
+    expect(refundSteps(refunded)[0].detail).toBe("In full, because we couldn’t issue your ticket in time.");
+    expect(statusBadge(refunded).text).toBe("Ticket not issued · refund in progress");
+    expect(refundHeading(refunded)).toBe("Full refund");
+  });
+
   it("waits for the payment webhook after returning from Flutterwave", () => {
     const pending = booking({ status: "HELD", payment: { status: "PENDING", paidAt: null, amount: { amount: "787.70", currency: "USD" } } });
     expect(statusView(pending)).toBe("confirming-payment");
