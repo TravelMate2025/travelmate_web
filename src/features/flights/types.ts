@@ -296,6 +296,7 @@ export type FlightBookingStatus =
   | "TICKETING" // with the consolidator
   | "TICKETED"
   | "FAILED" // could not book or ticket; see failure
+  | "NOT_TICKETED" // paid, but the ticket wasn't issued by the deadline; our team rebooks or refunds in full
   | "CANCELLATION_REQUESTED"
   | "CANCELLED";
 
@@ -319,6 +320,8 @@ export interface RefundInfo {
    * true = confirmed, null = no airline step (full refund, void, failed booking).
    */
   airlineConfirmed: boolean | null;
+  /** Why the money goes back when the customer didn't cancel: NOT_TICKETED (our team refunded it in full). Older servers omit it. */
+  cause?: "NOT_TICKETED" | null;
   startedAt: string;
   completedAt: string | null;
 }
