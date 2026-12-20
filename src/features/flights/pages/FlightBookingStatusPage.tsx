@@ -8,6 +8,7 @@ import { HoldOutcome } from "../components/pay/HoldOutcome";
 import { FailedAfterPayment } from "../components/status/FailedAfterPayment";
 import { ProgressList, ReferenceBoxes, StatusHero, TripCard } from "../components/status/StatusParts";
 import { useBookingStatusPage } from "../hooks/useBookingStatusPage";
+import { FaceIdOffer } from "../../savedCards/components/FaceIdOffer";
 import { flightStepPath } from "../../shared/bookingFlowRoutes";
 
 // /flights/bookings/:bookingId/status (mock: Status). Signed-in only (App.tsx).
@@ -15,6 +16,11 @@ const HEROES = {
   "confirming-payment": { tone: "blue", title: "Confirming your payment", text: "We're waiting for Flutterwave to confirm it. This usually takes a few seconds." },
   issuing: { tone: "blue", title: "Booking confirmed, ticket on the way", text: "Your seats are booked. We’re issuing your e-ticket now." },
   ticketed: { tone: "green", title: "You’re all set", text: "Your e-ticket is issued and in your email." },
+  "not-ticketed": {
+    tone: "red",
+    title: "We couldn’t issue your ticket in time",
+    text: "We’re sorry: the airline released the seats before your e-ticket was issued. Our team will contact you to rebook your trip or refund you in full.",
+  },
 } as const;
 
 const BUTTON = "inline-flex min-h-12.5 items-center rounded-xl px-6 font-bold no-underline";
@@ -59,14 +65,18 @@ const FlightBookingStatusPage = () => {
                   <ReferenceBoxes booking={booking} />
                   <ProgressList steps={bookingSteps(booking)} label="Booking progress" />
                 </section>
+                {/* This payment saved a card: offer Face ID for next time (saved cards mock 5) */}
+                {booking.payment?.card && booking.payment.method !== "saved_card" && <FaceIdOffer savedCardLabel={booking.payment.card} />}
                 <TripCard booking={booking} />
                 <div className="flex flex-wrap gap-3">
                   <Link to={page.managePath} className={`${BUTTON} bg-[#023E8A] text-white`}>
                     Manage booking
                   </Link>
-                  <button type="button" onClick={page.addToCalendar} className={`${BUTTON} cursor-pointer border-2 border-[#023E8A] bg-white text-[#023E8A]`}>
-                    Add to calendar
-                  </button>
+                  {view !== "not-ticketed" && (
+                    <button type="button" onClick={page.addToCalendar} className={`${BUTTON} cursor-pointer border-2 border-[#023E8A] bg-white text-[#023E8A]`}>
+                      Add to calendar
+                    </button>
+                  )}
                 </div>
               </>
             )}

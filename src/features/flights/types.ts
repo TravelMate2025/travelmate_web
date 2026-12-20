@@ -296,6 +296,7 @@ export type FlightBookingStatus =
   | "TICKETING" // with the consolidator
   | "TICKETED"
   | "FAILED" // could not book or ticket; see failure
+  | "NOT_TICKETED" // paid, but the ticket wasn't issued by the deadline; our team rebooks or refunds in full
   | "CANCELLATION_REQUESTED"
   | "CANCELLED";
 
@@ -319,6 +320,8 @@ export interface RefundInfo {
    * true = confirmed, null = no airline step (full refund, void, failed booking).
    */
   airlineConfirmed: boolean | null;
+  /** Why the money goes back when the customer didn't cancel: NOT_TICKETED (our team refunded it in full). Older servers omit it. */
+  cause?: "NOT_TICKETED" | null;
   startedAt: string;
   completedAt: string | null;
 }
@@ -359,7 +362,15 @@ export interface FlightBooking {
   priceChange: PriceChange | null;
   /** HELD only: pay before this or the seats are released. */
   holdExpiresAt: string | null;
-  payment: { status: "PENDING" | "PAID" | "FAILED"; paidAt: string | null; amount: Money } | null;
+  payment: {
+    status: "PENDING" | "PAID" | "FAILED";
+    paidAt: string | null;
+    amount: Money;
+    /** How it was paid (saved_cards_plan.md); older bookings have neither. */
+    method?: "checkout" | "saved_card";
+    /** The saved card used or saved by this payment, e.g. "Visa •••• 4242". */
+    card?: string | null;
+  } | null;
   failure: { stage: "BEFORE_PAYMENT" | "AFTER_PAYMENT"; reason: string } | null;
   refund: RefundInfo | null;
   scheduleChanges: ScheduleChange[];
@@ -369,6 +380,13 @@ export interface FlightBooking {
 export interface CheckoutSession {
   /** Flutterwave hosted checkout. */
   checkoutUrl: string;
+}
+
+/** What the pay page does after a saved-card payment: the bank's own check
+ *  (another site), or straight to the booking status page. */
+export interface SavedCardPayment {
+  next: "bank_check" | "done" | "pending";
+  url?: string;
 }
 
 export interface CancellationPreview {
@@ -391,7 +409,12 @@ export type FlightErrorCode =
   | "AUTH_REQUIRED"
   | "NOT_FOUND"
   | "NETWORK"
-  | "UNKNOWN";
+  | "UNKNOWN"
+  // Paying with a saved card
+  | "CARD_DECLINED" // refused by the bank; nothing charged, seats still held
+  | "CARD_EXPIRED" // removed from the saved cards
+  | "CARD_UNAVAILABLE"
+  | "NOT_CONFIRMED"; // the Face ID / password confirmation expired or doesn't match
 
 export interface FlightApiErrorBody {
   code: FlightErrorCode;

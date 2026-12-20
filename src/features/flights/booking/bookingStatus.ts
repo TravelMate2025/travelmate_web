@@ -8,6 +8,7 @@ export type StatusView =
   | "issuing" // paid; booked with the airline; ticket on the way
   | "ticketed"
   | "failed-after-payment"
+  | "not-ticketed" // paid, ticket not issued in time: our team rebooks or refunds in full
   | "unpaid" // still held, not paid: belongs on Review and pay
   | "expired"
   | "cancelled";
@@ -35,6 +36,8 @@ export const statusView = (booking: FlightBooking): StatusView => {
       return "ticketed";
     case "FAILED":
       return "failed-after-payment";
+    case "NOT_TICKETED":
+      return "not-ticketed";
     case "HOLD_EXPIRED":
       return "expired";
     case "CANCELLATION_REQUESTED":
@@ -66,6 +69,13 @@ const flightCount = (booking: FlightBooking) => booking.offer.itineraries.reduce
 /** Mock: Payment received → Booked with the airline → Issuing your ticket → E-ticket sent. */
 export const bookingSteps = (booking: FlightBooking): ProgressStep[] => {
   const view = statusView(booking);
+  if (view === "not-ticketed") {
+    return [
+      { title: "Payment received", detail: "Flutterwave confirmed your payment.", state: "done" },
+      { title: "Ticket not issued in time", detail: "The airline released the seats before your e-ticket was issued.", state: "done" },
+      { title: "Our team contacts you", detail: "To rebook your trip or refund you in full. You don’t need to do anything.", state: "now" },
+    ];
+  }
   const paid = view === "issuing" || view === "ticketed";
   const ticketed = view === "ticketed";
   const flights = flightCount(booking);
@@ -131,7 +141,12 @@ export const refundSteps = (booking: FlightBooking): ProgressStep[] => {
   return [
     {
       title: "Refund started",
-      detail: booking.status === "FAILED" ? "Automatically, the moment the booking failed." : "When you cancelled.",
+      detail:
+        booking.status === "FAILED"
+          ? "Automatically, the moment the booking failed."
+          : refund?.cause === "NOT_TICKETED"
+            ? "In full, because we couldn’t issue your ticket in time."
+            : "When you cancelled.",
       state: "done",
     },
     processing,

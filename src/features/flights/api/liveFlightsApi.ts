@@ -29,7 +29,9 @@ export const liveFlightsApi: FlightsApi = {
   getFareOptions: (offerToken, currency) =>
     call(() => api.post(`${BASE}/offers/${id(offerToken)}/upsell`, null, { params: { currency } })),
   createBooking: (input) => call(() => api.post(`${BASE}/bookings`, input)),
-  startCheckout: (bookingId, currency) => call(() => api.post(`${BASE}/bookings/${id(bookingId)}/checkout`, { currency })),
+  startCheckout: (bookingId, currency, options) =>
+    call(() => api.post(`${BASE}/bookings/${id(bookingId)}/checkout`, { currency, saveCard: Boolean(options?.saveCard) })),
+  payWithSavedCard: (bookingId, input) => call(() => api.post(`${BASE}/bookings/${id(bookingId)}/pay-saved-card`, input)),
   listBookings: () => call(() => api.get(`${BASE}/bookings`)),
   getBooking: (bookingId) => call(() => api.get(`${BASE}/bookings/${id(bookingId)}`)),
   getCancellationPreview: (bookingId) => call(() => api.get(`${BASE}/bookings/${id(bookingId)}/cancellation-preview`)),

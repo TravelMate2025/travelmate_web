@@ -49,6 +49,31 @@ describe("booking status", () => {
     expect(shouldPoll(ticketed)).toBe(false);
   });
 
+  it("says so when the ticket wasn't issued in time, and stops asking", () => {
+    const late = booking({ status: "NOT_TICKETED" });
+    expect(statusView(late)).toBe("not-ticketed");
+    expect(bookingSteps(late).map((s) => `${s.state}: ${s.title}`)).toEqual([
+      "done: Payment received",
+      "done: Ticket not issued in time",
+      "now: Our team contacts you",
+    ]);
+    expect(shouldPoll(late)).toBe(false);
+    expect(statusBadge(late)).toEqual({ text: "Ticket not issued · we’ll contact you", tone: "red" });
+    expect(canCancel(late)).toBe(false);
+    expect(segmentState(late, ["1"])).toBe("seats released");
+    expect(toBookingRow(late, Date.parse("2026-11-14T00:00:00Z")).status).toBe("confirmed");
+  });
+
+  it("explains a full refund our team sent for a ticket not issued in time", () => {
+    const refunded = booking({
+      status: "CANCELLED",
+      refund: { status: "PROCESSING", amount: { amount: "787.70", currency: "USD" }, airlineConfirmed: null, cause: "NOT_TICKETED", startedAt: "2026-11-14T10:00:00Z", completedAt: null },
+    });
+    expect(refundSteps(refunded)[0].detail).toBe("In full, because we couldn’t issue your ticket in time.");
+    expect(statusBadge(refunded).text).toBe("Ticket not issued · refund in progress");
+    expect(refundHeading(refunded)).toBe("Full refund");
+  });
+
   it("waits for the payment webhook after returning from Flutterwave", () => {
     const pending = booking({ status: "HELD", payment: { status: "PENDING", paidAt: null, amount: { amount: "787.70", currency: "USD" } } });
     expect(statusView(pending)).toBe("confirming-payment");

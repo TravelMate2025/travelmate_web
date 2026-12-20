@@ -13,6 +13,7 @@ import type {
   Place,
   PopularRoute,
   PriceCheckResult,
+  SavedCardPayment,
 } from "../types";
 
 // Everything the flight UI can ask the server. The live implementation calls
@@ -28,7 +29,10 @@ export interface FlightsApi {
   priceOffer(offerToken: string, options: { currency: CurrencyCode; includeBags: boolean }): Promise<PriceCheckResult>;
   getFareOptions(offerToken: string, currency: CurrencyCode): Promise<FareOption[]>;
   createBooking(input: CreateBookingInput): Promise<FlightBooking>;
-  startCheckout(bookingId: string, currency: CurrencyCode): Promise<CheckoutSession>;
+  /** `saveCard`: the customer ticked "Save this card for next time". */
+  startCheckout(bookingId: string, currency: CurrencyCode, options?: { saveCard?: boolean }): Promise<CheckoutSession>;
+  /** Pay with a saved card after Face ID / password (`approvalId`, saved cards API). */
+  payWithSavedCard(bookingId: string, input: { cardId: string; currency: CurrencyCode; approvalId: string }): Promise<SavedCardPayment>;
   listBookings(): Promise<FlightBooking[]>;
   getBooking(bookingId: string): Promise<FlightBooking>;
   getCancellationPreview(bookingId: string): Promise<CancellationPreview>;

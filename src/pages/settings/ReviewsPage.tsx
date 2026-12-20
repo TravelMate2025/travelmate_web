@@ -1,4 +1,5 @@
 import { FaRegUser, FaRegBell, FaRegStar, FaAngleLeft } from "react-icons/fa";
+import { savedCardsAccountLinks, type AccountMenuItem } from "../../features/savedCards/accountLink";
 import { PiSignOutFill } from "react-icons/pi";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import Navbar from "../homePage/Navbar";
@@ -19,7 +20,7 @@ export function ReviewsSettingsPage() {
     { name: "Reviews" },
   ];
 
-  const options = [
+  const options: AccountMenuItem[] = [
     {
       icon: <FaRegUser size={24} />,
       title: "Profile",
@@ -38,6 +39,7 @@ export function ReviewsSettingsPage() {
       description: "Manage your Email and Password",
       link: "/account/security",
     },
+    ...savedCardsAccountLinks,
     {
       icon: <FaRegStar size={24} />,
       title: "Reviews",

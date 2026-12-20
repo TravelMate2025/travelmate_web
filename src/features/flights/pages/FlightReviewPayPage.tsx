@@ -9,6 +9,8 @@ import { PriceChangedDialog } from "../components/fare/PriceChangedDialog";
 import { HoldOutcome } from "../components/pay/HoldOutcome";
 import { HoldTimerBar } from "../components/pay/HoldTimerBar";
 import { PaymentCard } from "../components/pay/PaymentCard";
+import { ConfirmItsYouDialog } from "../../savedCards/components/ConfirmItsYouDialog";
+import { formatMoney } from "../currency";
 import { PriceSummary } from "../components/pay/PriceSummary";
 import { FareConditionsCard, ReviewFlightsCard, ReviewTravellersCard } from "../components/pay/ReviewCards";
 import { useReviewPayPage } from "../hooks/useReviewPayPage";
@@ -74,12 +76,38 @@ const FlightReviewPayPage = () => {
                     onPay={page.pay}
                     paying={page.paying}
                     error={page.payError}
+                    savedCards={page.savedCards}
+                    payWith={page.payWith}
+                    onPayWithChange={page.setPayWith}
+                    selectedCard={page.selectedCard}
+                    faceIdHere={page.savedPayment.faceIdHere}
+                    showSaveCard={page.showSaveCard}
+                    saveCard={page.saveCard}
+                    onSaveCardChange={page.setSaveCard}
                   />
                 </main>
                 <PriceSummary booking={booking} payable={page.payable} />
               </div>
             )}
           </div>
+        )}
+
+        {page.selectedCard && page.payable && (
+          <ConfirmItsYouDialog
+            open={page.savedPayment.confirmOpen}
+            purpose={
+              <>
+                pay <strong className="text-[#181818]">{formatMoney(page.payable.total, page.payable.currency)}</strong> with{" "}
+                <strong className="text-[#181818]">{page.selectedCard.label}</strong>
+              </>
+            }
+            submitLabel={`Confirm and pay ${formatMoney(page.payable.total, page.payable.currency)}`}
+            confirmWith={page.savedPayment.confirmWith}
+            busy={page.savedPayment.busy}
+            error={page.savedPayment.confirmError}
+            onConfirm={page.savedPayment.confirm}
+            onCancel={page.savedPayment.cancelConfirm}
+          />
         )}
 
         {booking?.priceChange && (

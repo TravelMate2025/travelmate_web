@@ -5,6 +5,9 @@ import { FaRegUser, FaRegStar, FaRegBell } from "react-icons/fa";
 import { PiSignOutFill } from "react-icons/pi";
 import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
 import { useState } from "react";
+import CreditCardIcon from "@mui/icons-material/CreditCard";
+import { FEATURES } from "../../../config/features";
+import { SAVED_CARDS_PATH } from "../../savedCards/accountLink";
 
 type UserOptionsStackedProps = {
   activeTab: string;
@@ -43,6 +46,14 @@ export default function UserOptionsStacked({ activeTab, handleOptionClick }: Use
       description: "Manage your Email and Password",
       onClick: () => handleOptionClick("Security"),
     },
+    ...(FEATURES.savedCards
+      ? [{
+          icon: (isActive: boolean) => <CreditCardIcon className={isActive ? "text-[#023E8A]" : "text-gray-800"} />,
+          title: "Saved cards",
+          description: "Cards and Face ID for payments",
+          onClick: () => navigate(SAVED_CARDS_PATH),
+        }]
+      : []),
     {
       icon: (isActive: boolean) => <FaRegStar size={24} className={isActive ? "text-[#023E8A]" : "text-gray-800"} />,
       title: "Reviews",
