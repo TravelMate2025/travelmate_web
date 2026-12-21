@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.travelmate.glo",
+      "sha256_cert_fingerprints": [
+        "EB:74:87:B0:CC:5E:C6:F1:51:A9:66:1F:B8:8E:61:46:7A:2D:18:B2:92:7D:F8:B6:47:50:B0:FA:20:82:A7:22"
+      ]
+    }
+  }
+]
