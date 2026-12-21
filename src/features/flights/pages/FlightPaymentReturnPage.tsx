@@ -8,7 +8,7 @@ import Navbar from "../../../pages/homePage/Navbar";
 import type { AppDispatch, RootState } from "../../../store";
 import { flightBookingStatusPath, flightStepPath, flightsLandingPath } from "../../shared/bookingFlowRoutes";
 import { refreshFlightBooking } from "../slice";
-import { PAID_STATUSES, RECHECK_EVERY_MS, RECHECKS, returnedStatus, returnedUnpaid } from "../booking/paymentReturn";
+import { PAID_STATUSES, RECHECK_EVERY_MS, RECHECKS, returnedBookingId, returnedStatus, returnedUnpaid } from "../booking/paymentReturn";
 
 // /flights/payment-return: Flutterwave sends the customer back here. After its
 // checkout it adds ?status=successful|cancelled|failed; after the bank's check
@@ -20,7 +20,9 @@ const FlightPaymentReturnPage = () => {
   usePageMeta({ title: "Payment | TravelMate", description: "Returning from secure payment." });
   const [params] = useSearchParams();
   const dispatch = useDispatch<AppDispatch>();
-  const bookingId = params.get("bookingId");
+  // Flutterwave's response also carries the customer's email and a card
+  // reference: the redirects below replace this address in the history.
+  const bookingId = returnedBookingId(params);
   const status = returnedStatus(params);
   const booking = useSelector((state: RootState) => state.flights.booking.result);
   const succeeded = status === "successful" || status === "completed";

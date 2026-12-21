@@ -3,7 +3,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { returnedStatus } from "../booking/paymentReturn";
+import { returnedBookingId, returnedStatus } from "../booking/paymentReturn";
 import flightsReducer from "../slice";
 import FlightPaymentReturnPage from "./FlightPaymentReturnPage";
 
@@ -37,6 +37,19 @@ describe("back from Flutterwave", () => {
     expect(returnedStatus(new URLSearchParams(`response=${response("successful")}`))).toBe("successful");
     expect(returnedStatus(new URLSearchParams("response=not-json"))).toBeNull();
     expect(returnedStatus(new URLSearchParams(""))).toBeNull();
+  });
+
+  it("after the bank's check Flutterwave drops ?bookingId and keeps it inside its response (as seen in test mode)", async () => {
+    // The shape Flutterwave's test host sent back on 18 Dec 2026 (trimmed)
+    const flw = encodeURIComponent(JSON.stringify({
+      id: 10681439, txRef: "TMFK2QCXST-1", status: "successful", chargeResponseCode: "00",
+      redirectUrl: "https://testing.travelmateglo.com/flights/payment-return?bookingId=b-9",
+    }));
+    expect(returnedBookingId(new URLSearchParams(`response=${flw}`))).toBe("b-9");
+    expect(returnedStatus(new URLSearchParams(`response=${flw}`))).toBe("successful");
+    open(`response=${flw}`);
+    expect(await screen.findByRole("heading", { name: "Status page" })).toBeInTheDocument();
+    expect(screen.queryByText("Your payment wasn't completed")).not.toBeInTheDocument();
   });
 
   it("after the bank's check on a saved card (?response=…): straight to the confirmation", async () => {
