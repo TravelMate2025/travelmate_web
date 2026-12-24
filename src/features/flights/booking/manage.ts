@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { flightBookingManagePath } from "../../shared/bookingFlowRoutes";
 import { localDate } from "../results/offerFacts";
-import { fareRows } from "../results/fareRows";
+import { airlineFee, fareRows } from "../results/fareRows";
 import { formatMoney } from "../currency";
 import type { CancellationPreview, FlightBooking, FlightOffer, Money, Segment, TravelerType } from "../types";
 
@@ -169,7 +169,16 @@ export const fareLines = (offer: FlightOffer): FareLine[] => {
   // "1 × 23 kg" (mock) when the airline gives the weight, else "1 bag" / "2 bags"
   const bags = (quantity: number, kg: number | string | null | undefined) => (kg ? `${quantity} × ${kg} kg` : `${quantity} ${quantity === 1 ? "bag" : "bags"}`);
   return [
-    { label: "Refunds", value: refunds === "No" ? "Not refundable" : refunds === "For a fee" ? "For a fee" : refunds === "Free" ? "Free" : "Refundable" },
+    {
+      label: "Refunds",
+      value:
+        refunds === "No" ? "Not refundable"
+        : refunds === "For a fee" ? (offer.fareConditions.refund?.fee ? `For an airline fee of ${airlineFee(offer.fareConditions.refund.fee)}` : "For a fee")
+        : refunds === "Free" ? "No airline fee"
+        : refunds === "Partly" ? "Part of the trip only"
+        : refunds === "See rules" ? "See the fare rules"
+        : "Refundable",
+    },
     { label: "Changes", value: changes === "No" ? "Not allowed" : changes === "Free" ? "Free" : "For a fee" },
     { label: "Checked bags", value: checked?.quantity ? bags(checked.quantity, checked.weightKg ?? kgIn(/^\d+ checked bag/)) : "None" },
     ...(cabin?.quantity ? [{ label: "Cabin bag", value: bags(cabin.quantity, cabin.weightKg ?? kgIn(/^Cabin bag/)) }] : []),
