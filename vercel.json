@@ -9,5 +9,21 @@
       "headers": [{ "key": "Content-Type", "value": "application/json" }]
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "rewrites": [
+    {
+      "source": "/q/:slug([A-Za-z0-9-]{1,60})",
+      "has": [{ "type": "host", "value": "travelmateglo.com" }],
+      "destination": "https://backend.travelmateglo.com/q/:slug"
+    },
+    {
+      "source": "/q/:slug([A-Za-z0-9-]{1,60})",
+      "has": [{ "type": "host", "value": "www.travelmateglo.com" }],
+      "destination": "https://backend.travelmateglo.com/q/:slug"
+    },
+    {
+      "source": "/q/:slug([A-Za-z0-9-]{1,60})",
+      "destination": "https://staging-api.travelmateglo.com/q/:slug"
+    },
+    { "source": "/(.*)", "destination": "/" }
+  ]
 }

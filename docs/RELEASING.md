@@ -20,6 +20,8 @@ Each release on `production` gets a tag (`v1.0.0`, `v1.1.0`, …), so any earlie
 
 The backend uses the same three branches (`production`, `development`, `main`); its Render Blueprint (`render.yaml`) is read from `production`. Default branch on GitHub: `development` in both repos.
 
+QR short links (`/q/<slug>`, backend `qr_codes_plan.md`) are forwarded by `vercel.json` to the backend, which counts the scan and redirects: travelmateglo.com and www go to the live backend; every other address (testing.travelmateglo.com, previews) goes to the development backend, so test scans never count on live. Keep these rewrites above the single-page catch-all.
+
 Every merge into `production` deploys to travelmateglo.com automatically, so test on testing.travelmateglo.com before merging the release pull request. To undo a bad release, promote the previous production deployment in Vercel (instant).
 
 ## Products and switches
