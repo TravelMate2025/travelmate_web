@@ -1,12 +1,13 @@
-import type { Amenity, BaggageAllowance, FareConditions, FareOption, FlightOffer } from "../types";
+import { formatMoney } from "../currency";
+import type { Amenity, BaggageAllowance, CurrencyCode, FareConditions, FareOption, FlightOffer, RefundTerms } from "../types";
 
 // The rows on a fare card (mock: Fares): "Included 1 checked bag, 23 kg",
 // "For a fee Choose your seat", "No Refunds", ... Built from the airline's
 // amenities (branded fares), falling back to the fare conditions.
 
-export type RowTone = "yes" | "fee" | "no";
+export type RowTone = "yes" | "fee" | "no" | "unknown";
 export interface FareRow {
-  state: "Included" | "For a fee" | "Free" | "No";
+  state: "Included" | "For a fee" | "Free" | "No" | "Partly" | "See rules";
   tone: RowTone;
   text: string;
 }
@@ -61,13 +62,7 @@ export const fareRows = ({ baggage, amenities, fareConditions }: FareFacts): Far
     rows.push(!changeable ? { state: "No", tone: "no", text: "Changes" } : changePenalty ? fee("Changes") : { state: "Free", tone: "yes", text: "Changes" });
   }
 
-  const refunds = has(amenities, /^refund/i);
-  if (refunds.length) {
-    const free = refunds.every((a) => !a.chargeable);
-    rows.push({ state: free ? "Free" : "For a fee", tone: free ? "yes" : "fee", text: `Refunds${timing(refunds)}` });
-  } else {
-    rows.push(fareConditions.refundable ? included("Refunds") : { state: "No", tone: "no", text: "Refunds" });
-  }
+  rows.push(refundRow(amenities, fareConditions));
 
   const priority = has(amenities, /priority/i);
   if (priority.length) {
@@ -84,6 +79,39 @@ export const fareRows = ({ baggage, amenities, fareConditions }: FareFacts): Far
 };
 
 export const rowsForOffer = (offer: FlightOffer) => fareRows(offer);
+
+/** "$240.00" for our currencies, else "EUR 130.00": the airline's own charge. */
+export const airlineFee = (fee: NonNullable<RefundTerms["fee"]>) =>
+  ["USD", "NGN", "GBP"].includes(fee.currency)
+    ? formatMoney(fee.amount, fee.currency as CurrencyCode)
+    : `${fee.currency} ${Number(fee.amount).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** Refunds: the airline's rules once the price is checked, else its fare
+ *  family; never "No" on a guess (older offers have no `refund` and keep the
+ *  previous reading). */
+const refundRow = (amenities: Amenity[], fareConditions: FareConditions): FareRow => {
+  const refund = fareConditions.refund;
+  const listed = has(amenities, /^refund/i);
+  if (refund?.source === "FARE_RULES" || (refund && !listed.length)) {
+    switch (refund.status) {
+      case "NOT_REFUNDABLE":
+        return { state: "No", tone: "no", text: "Refunds" };
+      case "FREE":
+        return { state: "Free", tone: "yes", text: "Refunds" };
+      case "FEE":
+        return fee(refund.fee ? `Refunds, airline fee ${airlineFee(refund.fee)}` : "Refunds");
+      case "MIXED":
+        return { state: "Partly", tone: "fee", text: "Refunds (one part of the trip only)" };
+      default:
+        return { state: "See rules", tone: "unknown", text: "Refunds" };
+    }
+  }
+  if (listed.length) {
+    const free = listed.every((a) => !a.chargeable);
+    return { state: free ? "Free" : "For a fee", tone: free ? "yes" : "fee", text: `Refunds${timing(listed)}` };
+  }
+  return fareConditions.refundable ? included("Refunds") : { state: "No", tone: "no", text: "Refunds" };
+};
 
 // ---------------------------------------------------------------- comparing fare options
 

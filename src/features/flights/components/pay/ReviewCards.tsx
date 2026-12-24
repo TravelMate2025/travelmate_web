@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
-import { fareRows, type FareRow } from "../../results/fareRows";
+import { airlineFee, fareRows, type FareRow } from "../../results/fareRows";
 import { dayDifference, formatDuration, layoversOf, localDate, placeName, timeOf } from "../../results/offerFacts";
 import { cabinLabel } from "../../search/searchDraft";
 import { titleCase } from "../../travellers/names";
@@ -144,9 +144,18 @@ export const FareConditionsCard = ({ offer, rules }: { offer: FlightOffer; rules
               <>
                 <strong>Not refundable.</strong> If you cancel, taxes may be refundable.
               </>
+            ) : refunds.state === "See rules" ? (
+              <>
+                <strong>Refunds:</strong> see the airline&apos;s cancellation and refund rules below.
+              </>
+            ) : refunds.state === "Partly" ? (
+              <>
+                <strong>Partly refundable:</strong> only part of the trip can be refunded. See the rules below.
+              </>
             ) : (
               <>
-                <strong>Refundable</strong> {refunds.state === "Free" ? "free of charge" : "for a fee"}.
+                <strong>Refundable</strong>{" "}
+                {refunds.state === "Free" ? "without an airline fee" : offer.fareConditions.refund?.fee ? `for an airline fee of ${airlineFee(offer.fareConditions.refund.fee)}` : "for a fee"}.
               </>
             )}
           </li>
