@@ -9,6 +9,7 @@ const TONE: Record<FareRow["tone"], string> = {
   yes: "text-[#1F7A47]",
   fee: "text-[#9A3412]",
   no: "text-[#4E4F52]",
+  unknown: "text-[#4E4F52]",
 };
 
 interface FareCardProps {

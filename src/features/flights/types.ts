@@ -136,8 +136,22 @@ export interface BaggageAllowance {
   cabin: BagAllowance | null;
 }
 
+/** Backend services/refund_terms.py. FARE_FAMILY: the airline's fare family
+ *  (search results); FARE_RULES: read from the airline's rules text at the
+ *  price check, which wins from then on (booking, Manage). */
+export type FareRefundStatus = "NOT_REFUNDABLE" | "FEE" | "FREE" | "MIXED" | "UNKNOWN";
+export interface RefundTerms {
+  status: FareRefundStatus;
+  /** The airline's own charge, in its currency, when the rules give one amount. */
+  fee: { amount: string; currency: string } | null;
+  source: "FARE_FAMILY" | "FARE_RULES";
+}
+
 export interface FareConditions {
+  /** True only when the fare is known to be refundable (FEE or FREE). */
   refundable: boolean;
+  /** Missing on offers and bookings from before 24 Dec 2026. */
+  refund?: RefundTerms;
   changeable: boolean;
   /** Highest change fee the airline charges, before any fare difference. */
   changePenalty: Money | null;
