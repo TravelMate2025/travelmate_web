@@ -67,10 +67,7 @@ const FlightReviewPayPage = () => {
                   <ReviewTravellersCard travelers={booking.travelers} contact={booking.contact} editTo={page.travellersPath} />
                   <FareConditionsCard offer={booking.offer} rules={page.fareRules} />
                   <PaymentCard
-                    payable={booking.payable}
-                    currency={page.payCurrency}
-                    bookedCurrency={booking.total.currency}
-                    onCurrencyChange={page.setPayCurrency}
+                    payable={page.payable}
                     agreed={page.agreed}
                     onAgreedChange={page.setAgreed}
                     onPay={page.pay}

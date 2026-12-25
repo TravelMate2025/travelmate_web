@@ -3,18 +3,17 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import { formatMoney } from "../../currency";
 import { PayWithSavedCards, SaveCardTick } from "../../../savedCards/components/PayWithSavedCards";
 import type { SavedCard } from "../../../savedCards/types";
-import { SELLING_CURRENCIES, type CurrencyCode, type PayableAmount } from "../../types";
+import type { PayableAmount } from "../../types";
 import { CARD } from "./ReviewCards";
 
-// Mock (Pay, "Payment"): pay in USD / NGN / GBP (amounts from the server),
+// Mock (Pay, "Payment"): the amount in the currency the customer searched in
+// (no choice here since 25 Dec 2026: changing currency means a new search),
 // the consent tick box, then the orange "Pay … securely" button.
 // Saved cards (saved_cards_plan.md mock 1 and 2): "Pay with" a saved card
 // (confirmed with Face ID or the sign-in), or "Save this card" for a new one.
 interface PaymentCardProps {
-  payable: PayableAmount[];
-  currency: CurrencyCode;
-  bookedCurrency: CurrencyCode;
-  onCurrencyChange: (currency: CurrencyCode) => void;
+  /** The booking's amount, in the currency it was searched and booked in. */
+  payable: PayableAmount;
   agreed: boolean;
   onAgreedChange: (agreed: boolean) => void;
   onPay: () => void;
@@ -32,18 +31,12 @@ interface PaymentCardProps {
   onSaveCardChange?: (checked: boolean) => void;
 }
 
-const optionClass = (selected: boolean) =>
-  `min-h-16 cursor-pointer rounded-xl px-3.5 py-3 text-left text-[#181818] ${
-    selected ? "border-2 border-[#023E8A] bg-[#E8EEF7]" : "border border-[#CDCED1] bg-white"
-  }`;
-
 export const PaymentCard = ({
-  payable, currency, bookedCurrency, onCurrencyChange, agreed, onAgreedChange, onPay, paying, error,
+  payable, agreed, onAgreedChange, onPay, paying, error,
   savedCards = [], payWith = "", onPayWithChange, selectedCard = null, faceIdHere = false,
   showSaveCard = false, saveCard = false, onSaveCardChange,
 }: PaymentCardProps) => {
-  const chosen = payable.find((p) => p.currency === currency);
-  const label = chosen ? formatMoney(chosen.total, chosen.currency) : "";
+  const label = formatMoney(payable.total, payable.currency);
   const payLabel = paying
     ? selectedCard ? "Confirming…" : "Opening secure payment…"
     : selectedCard
@@ -55,29 +48,13 @@ export const PaymentCard = ({
       <h2 id="payment-h" className="text-[1.1875rem] font-bold text-[#181818]">
         Payment
       </h2>
-      <div role="radiogroup" aria-label="Pay in" className="grid grid-cols-3 gap-2.5">
-        {SELLING_CURRENCIES.map((code) => {
-          const amount = payable.find((p) => p.currency === code);
-          if (!amount) return null;
-          return (
-            <button
-              key={code}
-              type="button"
-              role="radio"
-              aria-checked={code === currency}
-              onClick={() => onCurrencyChange(code)}
-              className={optionClass(code === currency)}
-            >
-              <span className="block font-extrabold leading-snug">{code}</span>
-              <span className="block text-[0.8125rem] leading-snug text-[#4E4F52]">{formatMoney(amount.total, amount.currency)}</span>
-            </button>
-          );
-        })}
+      <div className="rounded-xl border-2 border-[#023E8A] bg-[#E8EEF7] px-3.5 py-3 text-[#181818]">
+        <span className="block text-[0.8125rem] leading-snug text-[#4E4F52]">You pay ({payable.currency})</span>
+        <span className="block text-[1.0625rem] font-extrabold leading-snug">{label}</span>
       </div>
       <p className="text-[0.8125rem] text-[#4E4F52]">
-        {currency === bookedCurrency
-          ? "You pay exactly this amount. Your bank may add its own fees for foreign-currency payments."
-          : "Converted at today’s TravelMate rate, fixed for this booking. You pay exactly this amount."}
+        You pay exactly this amount, in the currency you searched in. To pay in another currency, change the currency at the
+        top of the page and search again. Your bank may add its own fees for foreign-currency payments.
       </p>
       {savedCards.length > 0 && onPayWithChange && <PayWithSavedCards cards={savedCards} value={payWith} onChange={onPayWithChange} />}
       {showSaveCard && onSaveCardChange && <SaveCardTick checked={saveCard} onChange={onSaveCardChange} />}

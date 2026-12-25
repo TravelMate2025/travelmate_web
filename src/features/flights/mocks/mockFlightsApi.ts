@@ -450,7 +450,8 @@ export const mockFlightsApi: FlightsApi = {
     const usdBags = input.bagOptionIds
       .map((id) => recordedPrice.bagOptions.find((b) => b.id === id))
       .filter((b): b is BagOption => Boolean(b));
-    const payable = (["USD", "NGN", "GBP"] as CurrencyCode[]).map((currency) => {
+    // Like the server since 25 Dec 2026: only the currency booked in
+    const payable = ([input.currency] as CurrencyCode[]).map((currency) => {
       const flights = Number(offerInCurrency(usdOffer, currency).price.amount);
       const bagsTotal = usdBags.reduce((n, b) => n + Number(bagInCurrency(b, currency).price.amount), 0);
       return { currency, flights: flights.toFixed(2), bags: bagsTotal.toFixed(2), total: (flights + bagsTotal).toFixed(2) };

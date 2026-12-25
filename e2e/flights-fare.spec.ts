@@ -23,7 +23,7 @@ const signIn = (page: Page) =>
     };
     window.localStorage.setItem(
       "persist:root",
-      JSON.stringify({ auth: JSON.stringify(auth), profile: "null", stays: "null", cars: "null", _persist: JSON.stringify({ version: -1, rehydrated: true }) })
+      JSON.stringify({ auth: JSON.stringify(auth), profile: JSON.stringify({ profile: null }), stays: "null", cars: "null", _persist: JSON.stringify({ version: -1, rehydrated: true }) })
     );
   });
 
