@@ -87,6 +87,7 @@ const FlightFarePage = () => {
                       rows={card.rows}
                       selected={card.selected}
                       badge={card.badge}
+                      bagNote={card.bagNote}
                       disabled={loading}
                       onSelect={() => card.option && page.chooseFare(card.option)}
                     />

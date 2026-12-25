@@ -1,8 +1,8 @@
+import { bagsByDirection, fareFamilyName, travellerBags } from "../../results/tripDetails";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { airlineFee, fareRows, type FareRow } from "../../results/fareRows";
 import { dayDifference, formatDuration, layoversOf, localDate, placeName, timeOf } from "../../results/offerFacts";
-import { cabinLabel } from "../../search/searchDraft";
 import { titleCase } from "../../travellers/names";
 import type { ContactInput, FareRuleText, FlightOffer, TravelerSummary, TravelerType } from "../../types";
 
@@ -125,9 +125,10 @@ const rowFor = (rows: FareRow[], prefix: string) => rows.find((r) => r.text.star
 const includedText = (text: string) => text.replace(/, (\d+ kg)( each)?$/, " ($1$2)").replace(/^Cabin bag/, "cabin bag").replace(/^Meal and drinks$/, "meal");
 
 export const FareConditionsCard = ({ offer, rules }: { offer: FlightOffer; rules: FareRuleText[] }) => {
-  const segment = offer.itineraries[0].segments[0];
-  const brand = segment.brandedFare ?? cabinLabel(segment.cabin);
+  const brand = fareFamilyName(offer);
   const rows = fareRows(offer);
+  const bagsEachWay = bagsByDirection(offer);
+  const otherTravellers = travellerBags(offer);
   const refunds = rowFor(rows, "Refunds");
   const changes = rowFor(rows, "Changes");
   const included = rows.filter((r) => r.state === "Included" && !/^(Refunds|Changes|Choose|Priority|\d+% miles)/.test(r.text));
@@ -175,7 +176,16 @@ export const FareConditionsCard = ({ offer, rules }: { offer: FlightOffer; rules
             )}
           </li>
         )}
-        {included.length > 0 && <li>Included: {included.map((r) => includedText(r.text)).join(", ")}.</li>}
+        {included.length > 0 && (
+          <li>
+            Included{otherTravellers.length ? " per adult" : ""}: {included.map((r) => includedText(r.text)).join(", ")}
+            {bagsEachWay ? " (the smallest allowance of your flights)" : ""}.
+          </li>
+        )}
+        {bagsEachWay && <li>Bags differ by direction. {bagsEachWay.join(". ")}.</li>}
+        {otherTravellers.map((line) => (
+          <li key={line}>{line}.</li>
+        ))}
       </ul>
       {rules.length > 0 && (
         <details>

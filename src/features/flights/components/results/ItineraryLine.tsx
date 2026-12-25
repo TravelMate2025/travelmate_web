@@ -1,4 +1,5 @@
 import { dayDifference, dayLabel, formatDuration, layoversOf, stopsOf, timeOf } from "../../results/offerFacts";
+import { technicalStopsOf } from "../../results/tripDetails";
 import type { Itinerary } from "../../types";
 
 // Mock: departure | duration with a line and a stop dot | arrival (+1).
@@ -6,7 +7,8 @@ const stopsText = (itinerary: Itinerary) => {
   const stops = stopsOf(itinerary);
   if (stops === 0) return "Direct";
   const layovers = layoversOf(itinerary);
-  const via = layovers.map((l) => l.airport).join(", ");
+  // Technical stops too: the plane lands there, travellers stay on board
+  const via = [...layovers.map((l) => l.airport), ...technicalStopsOf(itinerary).map((s) => s.iata)].join(", ");
   const longest = layovers.reduce((max, l) => (l.long && l.minutes > max ? l.minutes : max), 0);
   return `${stops} ${stops === 1 ? "stop" : "stops"} · ${via}${longest ? ` (${formatDuration(longest)})` : ""}`;
 };

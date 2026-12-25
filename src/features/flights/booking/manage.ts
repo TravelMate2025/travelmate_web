@@ -168,6 +168,13 @@ export const fareLines = (offer: FlightOffer): FareLine[] => {
   const kgIn = (prefix: RegExp) => rows.find((r) => prefix.test(r.text))?.text.match(/(\d+) kg/)?.[1];
   // "1 × 23 kg" (mock) when the airline gives the weight, else "1 bag" / "2 bags"
   const bags = (quantity: number, kg: number | string | null | undefined) => (kg ? `${quantity} × ${kg} kg` : `${quantity} ${quantity === 1 ? "bag" : "bags"}`);
+  // "2 bags out, 1 bag back" when the directions differ (EgyptAir: 2 out, 1 back)
+  const eachWay = (kind: "checked" | "cabin") => {
+    const legs = offer.baggageByItinerary;
+    if (!legs || legs.length !== 2 || legs[0][kind]?.quantity === legs[1][kind]?.quantity) return null;
+    const one = (leg: (typeof legs)[number]) => (leg[kind]?.quantity ? bags(leg[kind]!.quantity!, leg[kind]!.weightKg) : "none");
+    return `${one(legs[0])} out, ${one(legs[1])} back`;
+  };
   return [
     {
       label: "Refunds",
@@ -180,8 +187,8 @@ export const fareLines = (offer: FlightOffer): FareLine[] => {
         : "Refundable",
     },
     { label: "Changes", value: changes === "No" ? "Not allowed" : changes === "Free" ? "Free" : "For a fee" },
-    { label: "Checked bags", value: checked?.quantity ? bags(checked.quantity, checked.weightKg ?? kgIn(/^\d+ checked bag/)) : "None" },
-    ...(cabin?.quantity ? [{ label: "Cabin bag", value: bags(cabin.quantity, cabin.weightKg ?? kgIn(/^Cabin bag/)) }] : []),
+    { label: "Checked bags", value: eachWay("checked") ?? (checked?.quantity ? bags(checked.quantity, checked.weightKg ?? kgIn(/^\d+ checked bag/)) : "None") },
+    ...(cabin?.quantity || eachWay("cabin") ? [{ label: "Cabin bag", value: eachWay("cabin") ?? bags(cabin!.quantity!, cabin!.weightKg ?? kgIn(/^Cabin bag/)) }] : []),
   ];
 };
 

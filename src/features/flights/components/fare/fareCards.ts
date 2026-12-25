@@ -1,8 +1,8 @@
+import { bagsByDirection, fareFamilyName } from "../../results/tripDetails";
 import { format } from "date-fns";
 import { formatMoney } from "../../currency";
 import { localDate } from "../../results/offerFacts";
 import { bestForBagsToken, fareRows, fareTagline, type FareRow } from "../../results/fareRows";
-import { cabinLabel } from "../../search/searchDraft";
 import type { FareOption, FlightOffer, Money } from "../../types";
 
 export interface FareCardModel {
@@ -15,9 +15,11 @@ export interface FareCardModel {
   rows: FareRow[];
   selected: boolean;
   badge: string | null;
+  /** When bags differ by direction: "Outbound: …", "Return: …" (the rows show the smallest). */
+  bagNote: string[] | null;
 }
 
-const brandOf = (offer: FlightOffer) => offer.itineraries[0].segments[0].brandedFare ?? cabinLabel(offer.itineraries[0].segments[0].cabin);
+const brandOf = (offer: FlightOffer) => fareFamilyName(offer);
 
 /** The fare families as cards (cheapest first), or the chosen fare alone when the airline offers none. */
 export const buildFareCards = (
@@ -37,6 +39,7 @@ export const buildFareCards = (
         rows: fareRows(offer),
         selected: true,
         badge: null,
+        bagNote: bagsByDirection(offer),
       },
     ];
   }
@@ -46,13 +49,14 @@ export const buildFareCards = (
   return sorted.map((option) => ({
     key: option.offerToken,
     option,
-    name: option.brandName,
+    name: fareFamilyName({ itineraries: offer.itineraries, brandNames: option.brandNames ?? [option.brandName] }),
     tagline: fareTagline(option, cheapest),
     price: option.price,
     difference: option.offerToken === cheapest.offerToken ? "included" : `+${formatMoney(option.priceDifference, option.price.currency)}`,
     rows: fareRows(option),
     selected: isChosen(option),
     badge: option.offerToken === bestForBags ? "Best value for bags" : null,
+    bagNote: bagsByDirection({ itineraries: offer.itineraries, baggageByItinerary: option.baggageByItinerary }),
   }));
 };
 
