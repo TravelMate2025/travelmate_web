@@ -49,7 +49,8 @@ export const buildFareCards = (
   return sorted.map((option) => ({
     key: option.offerToken,
     option,
-    name: fareFamilyName({ itineraries: offer.itineraries, brandNames: option.brandNames ?? [option.brandName] }),
+    // Older fare options have one name for the whole trip
+    name: fareFamilyName({ itineraries: offer.itineraries, brandNames: option.brandNames ?? offer.itineraries.map(() => option.brandName) }),
     tagline: fareTagline(option, cheapest),
     price: option.price,
     difference: option.offerToken === cheapest.offerToken ? "included" : `+${formatMoney(option.priceDifference, option.price.currency)}`,
