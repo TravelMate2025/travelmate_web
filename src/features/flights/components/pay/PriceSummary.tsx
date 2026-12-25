@@ -1,6 +1,7 @@
+import { fareFamilyName } from "../../results/tripDetails";
 import { bagsText } from "../../booking/bags";
 import { formatMoney } from "../../currency";
-import { cabinLabel, passengersSummary } from "../../search/searchDraft";
+import { passengersSummary } from "../../search/searchDraft";
 import type { FlightBooking, PassengerCounts, PayableAmount } from "../../types";
 
 // Mock (Pay aside, "Price summary"): flights, extra bags, total, "price locked"
@@ -15,8 +16,7 @@ const countsOf = (booking: FlightBooking): PassengerCounts => ({
 });
 
 export const PriceSummary = ({ booking, payable }: { booking: FlightBooking; payable: PayableAmount }) => {
-  const segment = booking.offer.itineraries[0].segments[0];
-  const brand = segment.brandedFare ?? cabinLabel(segment.cabin);
+  const brand = fareFamilyName(booking.offer);
   return (
     <aside aria-label="Price summary" className="flex flex-[1_1_18.75rem] flex-col gap-2.5 self-start rounded-2xl border border-[#DEDFE1] bg-white p-5">
       <h2 className="mb-1 text-[1.0625rem] font-bold text-[#181818]">Price summary</h2>

@@ -63,6 +63,11 @@ export const FlightDetails = ({ offer }: { offer: FlightOffer }) => (
                       .join(" · ")}
                     {operatedBy}
                   </div>
+                  {(segment.technicalStops ?? []).map((stop) => (
+                    <div key={stop.iata} className="text-[0.8125rem] text-[#4E4F52]">
+                      Lands in {stop.city} ({stop.iata}) on the way. You stay on board.
+                    </div>
+                  ))}
                 </div>
               </div>
             );

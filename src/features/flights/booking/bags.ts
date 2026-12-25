@@ -1,7 +1,7 @@
+import { bagsByDirection, fareFamilyName, travellerBags } from "../results/tripDetails";
 import { format } from "date-fns";
 import { formatMoney } from "../currency";
 import { localDate, placeName } from "../results/offerFacts";
-import { cabinLabel } from "../search/searchDraft";
 import { titleCase } from "../travellers/names";
 import type { BagOption, CurrencyCode, FlightOffer, Money, TravelerInput, TravelerType } from "../types";
 
@@ -137,12 +137,14 @@ export const bagsText = (bags: BagOption[], offer: FlightOffer) =>
 
 /** Mock: "Already included in Eco Essential: 1 checked bag (23 kg) and 1 cabin bag per person, each way." */
 export const includedBagsText = (offer: FlightOffer) => {
-  const segment = offer.itineraries[0].segments[0];
-  const brand = segment.brandedFare ?? cabinLabel(segment.cabin);
+  const brand = fareFamilyName(offer);
+  const eachWay = bagsByDirection(offer);
+  const who = travellerBags(offer).length ? "per adult" : "per person";
+  if (eachWay) return { brand, text: `${eachWay.join("; ")}, ${who}.` };
   const { checked, cabin } = offer.baggage;
   const part = (q: number | null | undefined, kg: number | null | undefined, word: string) =>
     q ? `${q} ${word} ${bagWords(q)}${kg ? ` (${kg} kg)` : ""}` : null;
   const parts = [part(checked?.quantity, checked?.weightKg, "checked"), part(cabin?.quantity, cabin?.weightKg, "cabin")].filter(Boolean);
   const each = offer.itineraries.length > 1 ? ", each way" : "";
-  return { brand, text: parts.length ? `${parts.join(" and ")} per person${each}.` : "No checked bag included." };
+  return { brand, text: parts.length ? `${parts.join(" and ")} ${who}${each}.` : "No checked bag included." };
 };

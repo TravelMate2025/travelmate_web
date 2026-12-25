@@ -119,6 +119,8 @@ export interface Segment {
   brandedFare: string | null;
   /** Technical stops (the plane lands but you stay on board). */
   stops: number;
+  /** Where those stops are (offers from 25 Dec 2026 on). */
+  technicalStops?: { iata: string; city: string }[];
 }
 
 export interface Itinerary {
@@ -184,7 +186,12 @@ export interface FlightOffer {
   source: "GDS" | "NDC" | "LTC" | "EAC";
   validatingAirline: Carrier & { logoUrl: string | null };
   itineraries: Itinerary[];
+  /** The whole trip: the smallest allowance of any flight. */
   baggage: BaggageAllowance;
+  /** Per direction, for the first traveller (offers from 25 Dec 2026 on). */
+  baggageByItinerary?: BaggageAllowance[];
+  /** Per traveller type; the price check fills children and infants. */
+  baggageByTraveler?: { type: TravelerType; itineraries: BaggageAllowance[] }[];
   fareConditions: FareConditions;
   amenities: Amenity[];
   seatsLeft: number | null;
@@ -264,7 +271,10 @@ export interface FareOption {
   price: Money;
   /** Difference from the offer the user picked, e.g. "26.30". */
   priceDifference: string;
+  /** The fare family per direction (offers from 25 Dec 2026 on). */
+  brandNames?: (string | null)[];
   baggage: BaggageAllowance;
+  baggageByItinerary?: BaggageAllowance[];
   fareConditions: FareConditions;
   amenities: Amenity[];
 }
