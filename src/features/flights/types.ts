@@ -147,6 +147,8 @@ export interface RefundTerms {
   /** The airline's own charge, in its currency, when the rules give one amount. */
   fee: { amount: string; currency: string } | null;
   source: "FARE_FAMILY" | "FARE_RULES";
+  /** The worst case (no-show or cancelling late), from the airline's Mini Rules. */
+  maxFee?: { amount: string; currency: string };
 }
 
 export interface FareConditions {
@@ -420,6 +422,9 @@ export interface CancellationPreview {
   /** Estimate until the airline confirms (AIRLINE_REFUND). */
   refund: Money | null;
   requiresAirlineConfirmation: boolean;
+  /** AIRLINE_REFUND within a day of the flight: the most the airline may
+   *  charge (its highest fee, in its own currency) when above the normal one. */
+  lateCancellationFee?: RefundTerms["fee"];
 }
 
 // ---------------------------------------------------------------- errors

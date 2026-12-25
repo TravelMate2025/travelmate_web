@@ -240,10 +240,12 @@ export const cancelCopy = (preview: CancellationPreview): CancelCopy => {
     };
   }
   const nonRefundable = preview.deduction !== null;
+  // Within a day of the flight some airlines charge their highest fee
+  const late = preview.lateCancellationFee ? ` The airline may charge up to ${airlineFee(preview.lateCancellationFee)} this close to the flight.` : "";
   return {
     intro: nonRefundable
       ? "Your ticket is issued and this fare is not refundable. Some taxes may still be refunded. We check the exact amount with the airline before refunding."
-      : "Your ticket is issued. The airline confirms the exact refund, after any fee, before we refund you. The payment processing fee isn’t refundable.",
+      : `Your ticket is issued. The airline confirms the exact refund, after any fee, before we refund you.${late} The payment processing fee isn’t refundable.`,
     lines: [paid, { label: nonRefundable ? "Not refundable (fare and payment fee)" : "Airline and payment fees", value: money(preview.deduction) }],
     refundLabel: nonRefundable ? "Estimated refund (taxes)" : "Estimated refund",
     refundValue: money(preview.refund),
