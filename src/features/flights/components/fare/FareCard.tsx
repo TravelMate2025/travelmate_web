@@ -21,11 +21,13 @@ interface FareCardProps {
   rows: FareRow[];
   selected: boolean;
   badge: string | null;
+  /** Bags per direction, when they differ. */
+  bagNote?: string[] | null;
   onSelect: () => void;
   disabled?: boolean;
 }
 
-export const FareCard = ({ name, tagline, price, difference, rows, selected, badge, onSelect, disabled }: FareCardProps) => (
+export const FareCard = ({ name, tagline, price, difference, rows, selected, badge, bagNote, onSelect, disabled }: FareCardProps) => (
   <div
     className={`flex flex-col gap-4 rounded-2xl bg-white p-5 ${
       selected ? "border-2 border-[#023E8A] shadow-[0_8px_24px_rgba(1,42,93,0.12)]" : "border border-[#DEDFE1]"
@@ -50,6 +52,11 @@ export const FareCard = ({ name, tagline, price, difference, rows, selected, bad
         </li>
       ))}
     </ul>
+    {bagNote && (
+      <p className="m-0 text-[0.8125rem] leading-snug text-[#4E4F52]">
+        Bags differ by direction. {bagNote.join(". ")}.
+      </p>
+    )}
     <button
       type="button"
       role="radio"

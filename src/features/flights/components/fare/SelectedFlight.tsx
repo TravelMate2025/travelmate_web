@@ -1,4 +1,5 @@
 import { dayDifference, formatDuration, layoversOf, localDate, stopsOf, timeOf } from "../../results/offerFacts";
+import { technicalStopsOf } from "../../results/tripDetails";
 import type { FlightOffer, Itinerary } from "../../types";
 import { format } from "date-fns";
 
@@ -14,7 +15,10 @@ const stopSummary = (itinerary: Itinerary) => {
   if (stopsOf(itinerary) === 0) return "Direct";
   const overnight = layovers.find((l) => l.overnight);
   if (overnight) return `overnight stop in ${overnight.city}`;
-  return layovers.length === 1 ? `1 stop in ${layovers[0].city}` : `${layovers.length} stops`;
+  const landings = technicalStopsOf(itinerary);
+  if (!layovers.length && landings.length === 1) return `1 stop in ${landings[0].city} (the plane lands, you stay on board)`;
+  const stops = stopsOf(itinerary);
+  return stops === 1 && layovers.length === 1 ? `1 stop in ${layovers[0].city}` : `${stops} stops`;
 };
 
 export const SelectedFlight = ({ offer }: { offer: FlightOffer }) => {
