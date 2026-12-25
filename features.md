@@ -233,6 +233,7 @@ Done 13 Nov 2026, as the mock's Manage "After ticket issued" shows it.
 - [x] Void within the airline's void window, shown as a full refund when available. Fake scenario `?mock=void-window`.
 - [x] Live against the backend (F8, 19 Nov 2026, development): before ticketing TMFHCAEG5H (USD) and TMFG9QR958 (NGN) cancelled with a full refund; ticketed today TMF9UYMCHS previewed as a void and became "Cancellation requested" until staff confirmed it. Changes from the check (this branch): a refund Flutterwave refused shows "refund delayed", an unpriced refund "To be confirmed" (#34), and the void wording says the airline voids the ticket before we refund.
 - [x] Cancelling within a day of the flight (25 Dec 2026): when the preview carries `lateCancellationFee` (the airline's highest fee, above its normal one), the intro adds "The airline may charge up to $185.00 this close to the flight." Test in `booking/booking.test.ts`.
+- [x] Pay in the currency searched in (25 Dec 2026): the pay page shows one amount, in the offer's currency, with no USD/NGN/GBP choice; the hold uses the offer's currency even if the site currency changed since. To pay in another currency, change it and search again (backend prices each search in the customer's currency, no conversion). Also fixed two stale browser tests (fare page sign-in seed, ticketed cancel wording).
 
 #### W11: Schedule change alerts (R2)
 Done 13 Nov 2026, as the mock's Manage alert shows it. Fake scenario `?mock=schedule-change`.

@@ -43,6 +43,9 @@ export const useReviewPayPage = () => {
   const savedBookingId = useSelector((state: RootState) => state.flights.bookingId);
   const booking = bookingState.result && bookingState.result.offer.offerToken === token ? bookingState.result : null;
   const missingTravellers = travelers.length === 0 || !contact;
+  // Customers pay in the currency they searched in (25 Dec 2026): the offer's
+  // own currency, even if the site currency was changed since
+  const holdCurrency: CurrencyCode = priceCheck.result?.offer.price.currency ?? currency;
 
   // After a reload only the booking id survives (traveller details are never stored):
   // read that booking back before deciding anything, so the seats are never held twice.
@@ -74,7 +77,7 @@ export const useReviewPayPage = () => {
     }
     if (missingTravellers || !contact) return;
     holdRequested.current = true;
-    dispatch(holdFlightBooking({ offerToken: token, travelers, contact, bagOptionIds, currency }));
+    dispatch(holdFlightBooking({ offerToken: token, travelers, contact, bagOptionIds, currency: holdCurrency }));
     // Decides once the resume (if any) has finished
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, resuming, booking?.id]);
@@ -106,13 +109,14 @@ export const useReviewPayPage = () => {
   }, [booking, navigate]);
 
   // ---- payment
-  const [payCurrency, setPayCurrency] = useState<CurrencyCode>(currency);
+  // One currency: the booking's own (no choice at payment since 25 Dec 2026)
+  const payCurrency: CurrencyCode = booking?.total.currency ?? holdCurrency;
   const [agreed, setAgreed] = useState(false);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [priceChangeAccepted, setPriceChangeAccepted] = useState(false);
 
-  const payable = booking?.payable.find((p) => p.currency === payCurrency) ?? null;
+  const payable = booking?.payable.find((p) => p.currency === payCurrency) ?? booking?.payable[0] ?? null;
 
   // ---- saved cards (saved_cards_plan.md): pay with one, or tick "Save this card"
   const savedCards = useSelector((state: RootState) => state.savedCards.cards);
@@ -190,7 +194,6 @@ export const useReviewPayPage = () => {
     fareRules: priceCheck.result?.offer.offerToken === token ? priceCheck.result.fareRules : [],
     secondsLeft,
     payCurrency,
-    setPayCurrency,
     payable,
     agreed,
     setAgreed,
@@ -213,7 +216,7 @@ export const useReviewPayPage = () => {
     travellersPath: token ? flightStepPath("flightTravellers", token) : resultsPath,
     retry: () => {
       holdRequested.current = false;
-      if (token && contact) dispatch(holdFlightBooking({ offerToken: token, travelers, contact, bagOptionIds, currency }));
+      if (token && contact) dispatch(holdFlightBooking({ offerToken: token, travelers, contact, bagOptionIds, currency: holdCurrency }));
     },
   };
 };

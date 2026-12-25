@@ -55,7 +55,7 @@ test("requests the cancellation, then follows the airline's confirmation and the
   const cancel = await toTicketedCancel(page);
   // Eco Essential is not refundable: the fare ($182.00) stays, taxes ($605.70) may come back
   await expect(cancel).toContainText("this fare is not refundable");
-  await expect(cancel).toContainText("Not refundable (fare)$182.00");
+  await expect(cancel).toContainText("Not refundable (fare and payment fee)$182.00");
   await expect(cancel).toContainText("Estimated refund (taxes)$605.70");
   await expect(cancel).toContainText("The airline confirms the refundable amount. This can take several days.");
   await page.screenshot({ path: "test-results/flights-cancel-ticketed-1280.png", fullPage: true });

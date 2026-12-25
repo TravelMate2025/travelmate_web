@@ -53,11 +53,10 @@ test("holds the seats, shows the review, and pays through Flutterwave", async ({
 
   const pay = page.getByRole("button", { name: /Pay .* securely/ });
   await expect(pay).toBeDisabled();
-  await page.getByRole("radio", { name: /NGN/ }).click();
-  await expect(page.getByText("Converted at today’s TravelMate rate, fixed for this booking.", { exact: false })).toBeVisible();
-  await expect(pay).toContainText("₦");
-  await expect(summary).toContainText("₦");
-  await page.getByRole("radio", { name: /USD/ }).click();
+  // One currency: the one searched in (no choice at payment since 25 Dec 2026)
+  await expect(page.getByRole("radio", { name: /NGN/ })).toHaveCount(0);
+  await expect(page.getByText("in the currency you searched in", { exact: false })).toBeVisible();
+  await expect(pay).toContainText("$787.70");
   await page.screenshot({ path: "test-results/flights-pay-1280.png", fullPage: true });
 
   await page.getByLabel(/I've checked the traveller names/).check();
