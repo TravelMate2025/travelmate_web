@@ -223,6 +223,13 @@ describe("cancelling after the ticket is issued", () => {
     const refundable = cancelCopy({ kind: "AIRLINE_REFUND", paid: usd("945.20"), deduction: null, refund: null, requiresAirlineConfirmation: true });
     expect(refundable.lines[1]).toEqual({ label: "Airline and payment fees", value: "To be confirmed" });
     expect(refundable.refundValue).toBe("To be confirmed");
+    expect(refundable.intro).not.toMatch(/may charge up to/);
+  });
+
+  it("warns of the airline's highest fee within a day of the flight", () => {
+    const late = cancelCopy({ kind: "AIRLINE_REFUND", paid: usd("945.20"), deduction: null, refund: null, requiresAirlineConfirmation: true,
+      lateCancellationFee: { amount: "185.00", currency: "USD" } });
+    expect(late.intro).toBe("Your ticket is issued. The airline confirms the exact refund, after any fee, before we refund you. The airline may charge up to $185.00 this close to the flight. The payment processing fee isn’t refundable.");
   });
 
   it("shows the payment processing fee customers bear, and no longer promises a full refund", () => {
