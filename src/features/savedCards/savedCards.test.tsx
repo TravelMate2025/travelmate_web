@@ -104,10 +104,7 @@ describe("paying with a saved card", () => {
 describe("the Payment card", () => {
   afterEach(cleanup);
   const base = {
-    payable: [{ currency: "USD" as const, flights: "622.34", bags: "0.00", total: "622.34" }],
-    currency: "USD" as const,
-    bookedCurrency: "USD" as const,
-    onCurrencyChange: vi.fn(),
+    payable: { currency: "USD" as const, flights: "622.34", bags: "0.00", total: "622.34" },
     agreed: true,
     onAgreedChange: vi.fn(),
     onPay: vi.fn(),
