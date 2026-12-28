@@ -35,6 +35,9 @@ test("shows the selected flight, a confirmed price and the airline's fare famili
   await expect(page.getByRole("region", { name: "Selected flight" })).toContainText("Royal Air Maroc");
   await expect(page.getByText("Price confirmed with the airline")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Choose your fare" })).toBeVisible();
+  // No currency switch after the search (28 Dec 2026): a new currency is a new search
+  await expect(page.getByLabel("Currency")).toHaveCount(0);
+  await expect(page.getByText("the currency you searched in", { exact: false })).toBeVisible();
 
   const fares = page.getByRole("radiogroup", { name: "Fare options" });
   await expect(fares.getByRole("radio")).toHaveCount(3);

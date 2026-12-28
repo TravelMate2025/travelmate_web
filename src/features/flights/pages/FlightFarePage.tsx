@@ -13,7 +13,6 @@ import { PriceConfirmed } from "../components/fare/PriceConfirmed";
 import { SelectedFlight } from "../components/fare/SelectedFlight";
 import { useFarePage } from "../hooks/useFarePage";
 import { passengersSummary } from "../search/searchDraft";
-import { SELLING_CURRENCIES, type CurrencyCode } from "../types";
 
 // /flights/fare?offer=… (mock: Fares, PriceChanged). Step 2 of the booking.
 const FlightFarePage = () => {
@@ -39,18 +38,13 @@ const FlightFarePage = () => {
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <BookingSteps current="fare" backTo={{ flight: page.resultsPath }} />
-          <select
-            aria-label="Currency"
-            value={page.currency}
-            onChange={(event) => page.setCurrency(event.target.value as CurrencyCode)}
-            className="min-h-11 cursor-pointer rounded-full border border-[#CDCED1] bg-white px-3.5 text-sm font-semibold"
-          >
-            {SELLING_CURRENCIES.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
+          {/* No currency switch here (28 Dec 2026): Amadeus priced the search in this
+              currency; another one is a new search on the results page, never our conversion */}
+          <p className="max-w-[22rem] text-[0.8125rem] text-[#4E4F52]">
+            Prices in <strong className="text-[#181818]">{offer?.price.currency ?? page.currency}</strong>, the currency you searched in.
+            For another currency, <Link to={page.resultsPath} className="font-semibold text-[#023E8A] underline">go back to the results</Link> and
+            change it there.
+          </p>
         </div>
 
         {page.status === "failed" ? (
