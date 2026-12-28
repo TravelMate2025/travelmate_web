@@ -4,12 +4,13 @@ import { format } from "date-fns";
 import { bookingFlowRoutes } from "../../../shared/bookingFlowRoutes";
 import { bagsText } from "../../booking/bags";
 import { airlineReference, airlineReferenceHint, refundSteps } from "../../booking/bookingStatus";
+import { documentDetail } from "../../booking/documents";
 import { cancelCopy, fareLines, refundAmountText, refundHeading, segmentState, segmentTimes, type ScheduleAlert } from "../../booking/manage";
 import type { FlightsState } from "../../slice";
 import { dayDifference, localDate, timeOf } from "../../results/offerFacts";
 import { cabinLabel } from "../../search/searchDraft";
 import { titleCase } from "../../travellers/names";
-import type { BagOption, FlightBooking, FlightOffer } from "../../types";
+import type { BagOption, FlightBooking, FlightDocument, FlightOffer } from "../../types";
 import { CARD, TITLE } from "../pay/ReviewCards";
 import { ProgressList } from "../status/StatusParts";
 
@@ -40,6 +41,32 @@ interface ItineraryProps {
   /** Shown when the booking can be cancelled and the cancel section is closed. */
   onCancel: (() => void) | null;
 }
+
+/** Receipts and the e-ticket confirmation we emailed, to download again (mock: Flight receipts). */
+export const DocumentsCard = ({
+  documents, downloadingId, onDownload,
+}: { documents: FlightDocument[]; downloadingId: number | null; onDownload: (doc: FlightDocument) => void }) => (
+  <section aria-labelledby="manage-docs-h" className={CARD}>
+    <h2 id="manage-docs-h" className={TITLE}>
+      Receipts and tickets
+    </h2>
+    <p className={HINT}>The same documents we emailed you and the booking&rsquo;s contact email, as PDFs.</p>
+    <ul className="flex flex-col gap-2.5">
+      {documents.map((doc) => (
+        <li key={doc.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F4F6FA] p-3.5">
+          <div>
+            <div className="font-bold text-[#181818]">{doc.title}</div>
+            <div className={HINT}>{documentDetail(doc)}</div>
+          </div>
+          <button type="button" onClick={() => onDownload(doc)} disabled={downloadingId !== null} className={ACTION}
+            aria-label={`Download ${doc.title}${doc.number ? ` ${doc.number}` : ""} (PDF)`}>
+            {downloadingId === doc.id ? "Downloading…" : "Download PDF"}
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
 /** Mock: directions, references, e-tickets, then Download itinerary / Contact support. */
 export const ItineraryCard = ({ booking, downloading, onDownload, onCancel }: ItineraryProps) => {

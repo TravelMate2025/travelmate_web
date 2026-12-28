@@ -400,7 +400,21 @@ export interface FlightBooking {
   failure: { stage: "BEFORE_PAYMENT" | "AFTER_PAYMENT"; reason: string } | null;
   refund: RefundInfo | null;
   scheduleChanges: ScheduleChange[];
+  /** Receipts and the e-ticket confirmation, as emailed (backend documents.py). Older servers send none. */
+  documents?: FlightDocument[];
   createdAt: string;
+}
+
+/** A branded document about a booking, downloadable as a PDF. */
+export interface FlightDocument {
+  id: number;
+  kind: "payment_receipt" | "eticket" | "refund_receipt";
+  title: string;
+  /** Receipts only, e.g. TM-R-2026-000008. */
+  number: string | null;
+  amount: string | null;
+  currency: string | null;
+  issuedAt: string;
 }
 
 export interface CheckoutSession {
