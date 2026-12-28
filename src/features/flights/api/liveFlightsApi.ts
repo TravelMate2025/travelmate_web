@@ -36,4 +36,6 @@ export const liveFlightsApi: FlightsApi = {
   getBooking: (bookingId) => call(() => api.get(`${BASE}/bookings/${id(bookingId)}`)),
   getCancellationPreview: (bookingId) => call(() => api.get(`${BASE}/bookings/${id(bookingId)}/cancellation-preview`)),
   cancelBooking: (bookingId, reason) => call(() => api.post(`${BASE}/bookings/${id(bookingId)}/cancel`, { reason })),
+  downloadDocument: (bookingId, documentId) =>
+    call(() => api.get(`${BASE}/bookings/${id(bookingId)}/documents/${documentId}/pdf`, { responseType: "blob" })),
 };

@@ -38,4 +38,5 @@ export const flightsApi: FlightsApi = {
   getBooking: (bookingId) => withApi((a) => a.getBooking(bookingId)),
   getCancellationPreview: (bookingId) => withApi((a) => a.getCancellationPreview(bookingId)),
   cancelBooking: (bookingId, reason) => withApi((a) => a.cancelBooking(bookingId, reason)),
+  downloadDocument: (bookingId, documentId) => withApi((a) => a.downloadDocument(bookingId, documentId)),
 };

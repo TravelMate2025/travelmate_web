@@ -4,7 +4,7 @@ import { usePageMeta } from "../../../hooks/usePageMeta";
 import Navbar from "../../../pages/homePage/Navbar";
 import { routeName, scheduleAlerts, statusBadge, travellersText, tripDates } from "../booking/manage";
 import { FareUnavailable } from "../components/fare/FareUnavailable";
-import { CancelCard, FareAside, ItineraryCard, RefundCard, ScheduleChangeAlert } from "../components/manage/ManageParts";
+import { CancelCard, DocumentsCard, FareAside, ItineraryCard, RefundCard, ScheduleChangeAlert } from "../components/manage/ManageParts";
 import { StatusBadge } from "../components/manage/StatusBadge";
 import { CANCEL_REASONS, useManageBookingPage } from "../hooks/useManageBookingPage";
 
@@ -58,6 +58,9 @@ const FlightManageBookingPage = () => {
                 onDownload={page.downloadItinerary}
                 onCancel={page.cancellable && !page.cancelOpen ? page.openCancel : null}
               />
+              {booking.documents && booking.documents.length > 0 && (
+                <DocumentsCard documents={booking.documents} downloadingId={page.downloadingDoc} onDownload={page.downloadDocument} />
+              )}
               {page.cancellable && page.cancelOpen && (
                 <CancelCard
                   booking={booking}

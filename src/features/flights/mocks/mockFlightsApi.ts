@@ -261,13 +261,28 @@ const advance = (booking: FlightBooking): FlightBooking => {
   return ticketed;
 };
 
+/** Like the server: a receipt once paid, the e-ticket once ticketed, a refund receipt once refunded. */
+const withDocuments = (booking: FlightBooking): FlightBooking => {
+  const payment = booking.payment?.status === "PAID" ? booking.payment : null;
+  const at = payment?.paidAt ?? booking.createdAt;
+  const docs: FlightBooking["documents"] = [];
+  if (payment)
+    docs.push({ id: 1, kind: "payment_receipt", title: "Payment receipt", number: "TM-R-2026-000001",
+      amount: payment.amount.amount, currency: payment.amount.currency, issuedAt: at });
+  if (booking.status === "TICKETED") docs.push({ id: 2, kind: "eticket", title: "E-ticket confirmation", number: null, amount: null, currency: null, issuedAt: at });
+  if (booking.refund && booking.refund.status === "COMPLETED")
+    docs.push({ id: 3, kind: "refund_receipt", title: "Refund receipt", number: "TM-R-2026-000002",
+      amount: booking.refund.amount.amount, currency: booking.refund.amount.currency, issuedAt: booking.refund.completedAt ?? at });
+  return { ...booking, documents: docs };
+};
+
 const readBooking = (bookingId: string) => {
   const booking = bookings[bookingId];
   if (!booking) throw new FlightApiError("NOT_FOUND", "We couldn't find that booking.");
   const current = advance(booking);
   bookings[bookingId] = current;
   persist();
-  return current;
+  return withDocuments(current);
 };
 
 /** An amount from the booked offer in the currency the customer paid in. */
@@ -546,6 +561,13 @@ export const mockFlightsApi: FlightsApi = {
   async getBooking(bookingId) {
     await wait(300);
     return readBooking(bookingId);
+  },
+
+  async downloadDocument(bookingId, documentId) {
+    await wait(300);
+    const doc = readBooking(bookingId).documents?.find((d) => d.id === documentId);
+    if (!doc) throw new FlightApiError("NOT_FOUND", "We couldn't find this document.");
+    return new Blob([`%PDF-1.4\n% mock ${doc.title} ${doc.number ?? ""}\n`], { type: "application/pdf" });
   },
 
   async getCancellationPreview(bookingId): Promise<CancellationPreview> {

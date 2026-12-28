@@ -37,4 +37,6 @@ export interface FlightsApi {
   getBooking(bookingId: string): Promise<FlightBooking>;
   getCancellationPreview(bookingId: string): Promise<CancellationPreview>;
   cancelBooking(bookingId: string, reason: string | null): Promise<FlightBooking>;
+  /** A receipt or the e-ticket confirmation as a PDF. */
+  downloadDocument(bookingId: string, documentId: number): Promise<Blob>;
 }
