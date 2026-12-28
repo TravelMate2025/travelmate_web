@@ -59,6 +59,14 @@ test("manages the booking and cancels before the ticket is issued", async ({ pag
   await page.getByRole("button", { name: "Download itinerary (PDF)" }).click();
   expect((await download).suggestedFilename()).toMatch(/^travelmate-TM-FL-[A-Z0-9]{6}-itinerary\.pdf$/);
 
+  // The payment receipt we emailed, to download again (28 Dec 2026)
+  const docs = page.getByRole("region", { name: "Receipts and tickets" });
+  await expect(docs).toContainText("Payment receipt");
+  await expect(docs).toContainText("TM-R-2026-000001");
+  const receipt = page.waitForEvent("download");
+  await docs.getByRole("button", { name: /Download Payment receipt TM-R-2026-000001/ }).click();
+  expect((await receipt).suggestedFilename()).toBe("TravelMate-receipt-TM-R-2026-000001.pdf");
+
   await page.getByRole("button", { name: "Cancel booking" }).click();
   const cancel = page.getByRole("region", { name: "Cancel this booking" });
   await expect(cancel).toContainText("You get back$787.70");

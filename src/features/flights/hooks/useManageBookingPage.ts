@@ -6,6 +6,9 @@ import type { AppDispatch, RootState } from "../../../store";
 import { bookingFlowRoutes, flightBookingStatusPath, flightStepPath } from "../../shared/bookingFlowRoutes";
 import { shouldPoll } from "../booking/bookingStatus";
 import { canCancel } from "../booking/manage";
+import { documentFileName } from "../booking/documents";
+import { flightsApi } from "../api";
+import type { FlightDocument } from "../types";
 import { cancelFlightBooking, previewFlightCancellation, refreshFlightBooking } from "../slice";
 
 const POLL_MS = 5000;
@@ -72,6 +75,27 @@ export const useManageBookingPage = () => {
     }
   }, [booking, dispatch, reason]);
 
+  // Receipts and the e-ticket confirmation, the PDFs we emailed (backend documents.py)
+  const [downloadingDoc, setDownloadingDoc] = useState<number | null>(null);
+  const downloadDocument = useCallback(
+    async (doc: FlightDocument) => {
+      if (!booking) return;
+      setDownloadingDoc(doc.id);
+      try {
+        const pdf = await flightsApi.downloadDocument(booking.id, doc.id);
+        const url = URL.createObjectURL(pdf);
+        const link = Object.assign(document.createElement("a"), { href: url, download: documentFileName(doc, booking.reference) });
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch {
+        toast.error("We couldn't download it. Please try again.");
+      } finally {
+        setDownloadingDoc(null);
+      }
+    },
+    [booking]
+  );
+
   const downloadItinerary = useCallback(async () => {
     if (!booking) return;
     setDownloading(true);
@@ -103,5 +127,7 @@ export const useManageBookingPage = () => {
     confirmCancel,
     downloading,
     downloadItinerary,
+    downloadingDoc,
+    downloadDocument,
   };
 };
