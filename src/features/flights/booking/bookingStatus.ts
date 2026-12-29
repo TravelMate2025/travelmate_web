@@ -17,9 +17,16 @@ export type StatusView =
  *  it, otherwise our Amadeus one (which many airlines also accept). */
 export const airlineReference = (booking: FlightBooking): string | null => booking.airlineReference ?? booking.pnr;
 
-/** How to use it: airlines find the booking only once the ticket is issued. */
+/** Cancelled, failed or released: nothing more will be issued for it. */
+export const isClosed = (booking: FlightBooking): boolean =>
+  ["CANCELLED", "CANCELLATION_REQUESTED", "FAILED", "HOLD_EXPIRED"].includes(booking.status);
+
+/** How to use it: airlines find the booking only once the ticket is issued. A
+ *  closed booking no longer has one to use (29 Dec 2026: it still said "once
+ *  your e-ticket is issued" after a cancellation; same words as the app). */
 export const airlineReferenceHint = (booking: FlightBooking): string => {
   const airline = booking.offer.validatingAirline.name;
+  if (isClosed(booking)) return `This booking is no longer active, so this reference won't work on ${airline}'s website.`;
   return booking.status === "TICKETED"
     ? `Use it with your surname on ${airline}'s website or app to manage your booking or check in.`
     : `Use it with your surname on ${airline}'s website once your e-ticket is issued.`;

@@ -3,7 +3,7 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { format } from "date-fns";
 import { bookingFlowRoutes } from "../../../shared/bookingFlowRoutes";
 import { bagsText } from "../../booking/bags";
-import { airlineReference, airlineReferenceHint, refundSteps } from "../../booking/bookingStatus";
+import { airlineReference, airlineReferenceHint, isClosed, refundSteps } from "../../booking/bookingStatus";
 import { documentDetail } from "../../booking/documents";
 import { cancelCopy, fareLines, refundAmountText, refundHeading, segmentState, segmentTimes, type ScheduleAlert } from "../../booking/manage";
 import type { FlightsState } from "../../slice";
@@ -111,7 +111,8 @@ export const ItineraryCard = ({ booking, downloading, onDownload, onCancel }: It
           <div className="font-bold">{airlineReference(booking) ?? "Pending"}</div>
           <div className={HINT}>{airlineReferenceHint(booking)}</div>
         </div>
-        {booking.travelers.map((t) => (
+        {/* A closed booking without tickets will never get them: no "Pending" */}
+        {booking.travelers.filter((t) => t.ticketNumber || !isClosed(booking)).map((t) => (
           <div key={t.travelerId}>
             <div className={HINT}>
               E-ticket · {titleCase(t.firstName)} {titleCase(t.lastName)}
