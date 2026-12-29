@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import searchesFixture from "../mocks/fixtures/searches.json";
 import type { FlightBooking, FlightOffer } from "../types";
 import { bookingCalendar } from "./calendar";
-import { airlineReference, airlineReferenceHint, bookingSteps, refundSteps, shouldPoll, statusView } from "./bookingStatus";
+import { airlineReference, airlineReferenceHint, bookingSteps, isClosed, refundSteps, shouldPoll, statusView } from "./bookingStatus";
 import { itineraryLines } from "./itineraryPdf";
 import { canCancel, cancelCopy, scheduleAlerts, fareLines, refundAmountText, refundHeading, routeName, segmentState, statusBadge, toBookingRow, travellersText, tripDates } from "./manage";
 
@@ -316,5 +316,13 @@ describe("airline reference", () => {
     const airline = offer.validatingAirline.name;
     expect(airlineReferenceHint(booking({ status: "PAID" }))).toBe(`Use it with your surname on ${airline}'s website once your e-ticket is issued.`);
     expect(airlineReferenceHint(booking({ status: "TICKETED" }))).toContain("manage your booking or check in");
+  });
+
+  it("no longer promises an e-ticket on a cancelled booking", () => {
+    for (const status of ["CANCELLED", "CANCELLATION_REQUESTED", "HOLD_EXPIRED"] as const) {
+      expect(isClosed(booking({ status }))).toBe(true);
+      expect(airlineReferenceHint(booking({ status }))).toContain("no longer active");
+    }
+    expect(isClosed(booking({ status: "TICKETED" }))).toBe(false);
   });
 });
